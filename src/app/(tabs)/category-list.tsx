@@ -60,7 +60,10 @@ export default function CategoryList() {
     }
     setError(null);
     try {
-      await createCategory({ id: randomUUID(), name: name.trim(), description: null });
+      await createCategory(
+        { userId: user!.id, role: user!.role },
+        { id: randomUUID(), name: name.trim(), description: null }
+      );
       setName("");
       setAdding(false);
       await loadCategories();
@@ -71,7 +74,7 @@ export default function CategoryList() {
 
   const handleArchive = async (id: string) => {
     try {
-      await setCategoryArchived(id, true);
+      await setCategoryArchived({ userId: user!.id, role: user!.role }, id, true);
       await loadCategories();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to archive category");
@@ -86,7 +89,7 @@ export default function CategoryList() {
         { text: "Cancel", style: "cancel" },
         { text: "Delete", style: "destructive", onPress: async () => {
           try {
-            await deleteCategory(id);
+            await deleteCategory({ userId: user!.id, role: user!.role }, id);
             await loadCategories();
           } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to delete category");

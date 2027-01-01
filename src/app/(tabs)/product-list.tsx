@@ -118,7 +118,8 @@ export default function ProductList() {
       return;
     }
     try {
-      await setStockQuantity(id, qty);
+      const actor = { userId: user!.id, role: user!.role };
+      await setStockQuantity(actor, id, qty);
       await loadProducts();
     } catch (err) {
       Alert.alert("Error", err instanceof Error ? err.message : "Failed to update stock");
@@ -136,7 +137,8 @@ export default function ProductList() {
           style: "destructive",
           onPress: async () => {
             try {
-              await deleteProduct(id);
+              const actor = { userId: user!.id, role: user!.role };
+              await deleteProduct(actor, id);
               await loadProducts();
             } catch (err) {
               Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");

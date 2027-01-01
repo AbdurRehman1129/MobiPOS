@@ -103,7 +103,7 @@ export default function ProductDetail() {
         newStock: qty,
         notes: "Manual stock adjustment",
       });
-      await setStockQuantity(product.id, qty);
+      await setStockQuantity({ userId: user!.id, role: user!.role }, product.id, qty);
       await load();
     } catch (err) {
       Alert.alert("Error", err instanceof Error ? err.message : "Failed to update stock");
@@ -112,7 +112,7 @@ export default function ProductDetail() {
 
   const handleArchive = async () => {
     if (!product) return;
-    await setProductArchived(product.id, !product.isArchived);
+    await setProductArchived({ userId: user!.id, role: user!.role }, product.id, !product.isArchived);
     await load();
   };
 
@@ -128,7 +128,7 @@ export default function ProductDetail() {
           style: "destructive",
           onPress: async () => {
             try {
-              await deleteProduct(product.id);
+              await deleteProduct({ userId: user!.id, role: user!.role }, product.id);
               router.back();
             } catch (err) {
               Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");

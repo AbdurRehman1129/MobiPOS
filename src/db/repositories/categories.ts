@@ -5,7 +5,14 @@
 import * as SQLite from "expo-sqlite";
 
 import { getDatabase } from "@/db/connection";
+import { Role } from "@/types";
 import { Category } from "@/types/product";
+import { requireAdmin } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export function mapCategoryRow(row: Record<string, unknown>): Category {
   return {
@@ -47,13 +54,17 @@ export async function getCategoryById(id: string): Promise<Category | null> {
   return row ? mapCategoryRow(row) : null;
 }
 
-/** Create a new category. */
-export async function createCategory(category: {
-  id: string;
-  name: string;
-  description?: string | null;
-  sortOrder?: number;
-}): Promise<Category> {
+/** Create a new category (admin only). */
+export async function createCategory(
+  actor: Actor,
+  category: {
+    id: string;
+    name: string;
+    description?: string | null;
+    sortOrder?: number;
+  }
+): Promise<Category> {
+  requireAdmin(actor, "createCategory");
   const db = await getDatabase();
   await db.runAsync(
     `INSERT INTO categories (id, name, description, is_archived, sort_order)
@@ -68,13 +79,17 @@ export async function createCategory(category: {
   return created;
 }
 
-/** Update a category. */
-export async function updateCategory(id: string, updates: {
-  name?: string;
-  description?: string | null;
-  sortOrder?: number;
-}): Promise<void> {
+/** Update a category (admin only). */
+export async function updateCategory(
+  actor: Actor,
+  id: string,
+  updates: {
+    name?: string;
+    description?: string | null;
+    sortOrder?: number;
+  }): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "updateCategory");
   const fields: string[] = [];
   const values: (string | number | null)[] = [];
 
@@ -100,9 +115,14 @@ export async function updateCategory(id: string, updates: {
   );
 }
 
-/** Archive or restore a category. */
-export async function setCategoryArchived(id: string, isArchived: boolean): Promise<void> {
+/** Archive or restore a category (admin only). */
+export async function setCategoryArchived(
+  actor: Actor,
+  id: string,
+  isArchived: boolean
+): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "setCategoryArchived");
   await db.runAsync(
     `UPDATE categories SET is_archived = ?, updated_at = ? WHERE id = ?`,
     isArchived ? 1 : 0,
@@ -111,9 +131,10 @@ export async function setCategoryArchived(id: string, isArchived: boolean): Prom
   );
 }
 
-/** Delete a category (only if no products reference it). */
-export async function deleteCategory(id: string): Promise<void> {
+/** Delete a category (only if no products reference it). Admin only. */
+export async function deleteCategory(actor: Actor, id: string): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "deleteCategory");
   await db.runAsync(`DELETE FROM categories WHERE id = ?`, id);
 }
 

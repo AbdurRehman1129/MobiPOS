@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/hooks/use-auth";
 import { createSupplier } from "@/db";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
@@ -21,6 +22,7 @@ import { useState } from "react";
 export default function SupplierFormScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { user } = useAuth();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -31,7 +33,8 @@ export default function SupplierFormScreen() {
     if (!name.trim()) return;
     setSaving(true);
     try {
-      await createSupplier({
+      const actor = { userId: user!.id, role: user!.role };
+      await createSupplier(actor, {
         name: name.trim(),
         phone: phone.trim() || null,
         address: address.trim() || null,

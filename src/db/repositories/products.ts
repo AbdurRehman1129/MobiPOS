@@ -6,8 +6,15 @@
 
 import * as SQLite from "expo-sqlite";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
 import { Product, ProductWithCategory } from "@/types/product";
+import { requireAdmin } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export function mapProductRow(row: Record<string, unknown>): Product {
   return {
@@ -117,8 +124,10 @@ export async function listOutOfStockProducts(): Promise<ProductWithCategory[]> {
   return rows.map(mapProductWithCategoryRow);
 }
 
-/** Create a new product. */
-export async function createProduct(product: {
+/** Create a new product (admin only). */
+export async function createProduct(
+  actor: Actor,
+  product: {
   id: string;
   categoryId: string | null;
   name: string;
@@ -139,6 +148,7 @@ export async function createProduct(product: {
   isSerialized?: boolean;
 }): Promise<Product> {
   const db = await getDatabase();
+  requireAdmin(actor, "createProduct");
   await db.runAsync(
     `INSERT INTO products (
       id, category_id, name, brand, model, description, sku, barcode,
@@ -170,29 +180,33 @@ export async function createProduct(product: {
   return created;
 }
 
-/** Update a product. Never overwrites historical purchase costs — buying_price
+/** Update a product (admin only). Never overwrites historical purchase costs — buying_price
  * is only changed explicitly via restock/adjustment, which records a movement. */
-export async function updateProduct(id: string, updates: Partial<{
-  categoryId: string | null;
-  name: string;
-  brand: string | null;
-  model: string | null;
-  description: string | null;
-  sku: string | null;
-  barcode: string | null;
-  buyingPrice: number | null;
-  sellingPrice: number;
-  stockQuantity: number;
-  minStockAlert: number;
-  supplier: string | null;
-  purchaseDate: string | null;
-  warranty: string | null;
-  notes: string | null;
-  imageUri: string | null;
-  isSerialized: boolean;
-  isArchived: boolean;
-}>): Promise<void> {
+export async function updateProduct(
+  actor: Actor,
+  id: string,
+  updates: Partial<{
+    categoryId: string | null;
+    name: string;
+    brand: string | null;
+    model: string | null;
+    description: string | null;
+    sku: string | null;
+    barcode: string | null;
+    buyingPrice: number | null;
+    sellingPrice: number;
+    stockQuantity: number;
+    minStockAlert: number;
+    supplier: string | null;
+    purchaseDate: string | null;
+    warranty: string | null;
+    notes: string | null;
+    imageUri: string | null;
+    isSerialized: boolean;
+    isArchived: boolean;
+  }>): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "updateProduct");
   const fields: string[] = [];
   const values: (string | number | boolean | null)[] = [];
 
@@ -238,15 +252,21 @@ export async function updateProduct(id: string, updates: Partial<{
   );
 }
 
-/** Delete a product (only safe when no sales reference it). */
-export async function deleteProduct(id: string): Promise<void> {
+/** Delete a product (only safe when no sales reference it). Admin only. */
+export async function deleteProduct(actor: Actor, id: string): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "deleteProduct");
   await db.runAsync(`DELETE FROM products WHERE id = ?`, id);
 }
 
-/** Archive or restore a product. */
-export async function setProductArchived(id: string, isArchived: boolean): Promise<void> {
+/** Archive or restore a product. Admin only. */
+export async function setProductArchived(
+  actor: Actor,
+  id: string,
+  isArchived: boolean
+): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "setProductArchived");
   await db.runAsync(
     `UPDATE products SET is_archived = ?, updated_at = ? WHERE id = ?`,
     isArchived ? 1 : 0,
@@ -255,9 +275,14 @@ export async function setProductArchived(id: string, isArchived: boolean): Promi
   );
 }
 
-/** Set stock quantity directly (used by stock movement logic). */
-export async function setStockQuantity(id: string, quantity: number): Promise<void> {
+/** Set stock quantity directly (used by stock movement logic). Admin only. */
+export async function setStockQuantity(
+  actor: Actor,
+  id: string,
+  quantity: number
+): Promise<void> {
   const db = await getDatabase();
+  requireAdmin(actor, "setStockQuantity");
   await db.runAsync(
     `UPDATE products SET stock_quantity = ?, updated_at = ? WHERE id = ?`,
     quantity,

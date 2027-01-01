@@ -5,7 +5,14 @@
 
 import { randomUUID } from "expo-crypto";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
+import { requireAdmin, requireRole } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export interface Customer {
   id: string;
@@ -29,12 +36,16 @@ export function mapCustomerRow(row: Record<string, unknown>): Customer {
   };
 }
 
-/** Create a new customer. */
-export async function createCustomer(params: {
-  name: string;
-  phone?: string | null;
-  address?: string | null;
-}): Promise<Customer> {
+/** Create a new customer (admin or cashier — needed for POS credit sales). */
+export async function createCustomer(
+  actor: Actor,
+  params: {
+    name: string;
+    phone?: string | null;
+    address?: string | null;
+  }
+): Promise<Customer> {
+  requireRole(actor, ["admin", "cashier"], "createCustomer");
   const db = await getDatabase();
   const id = randomUUID();
   await db.runAsync(
@@ -96,11 +107,13 @@ export async function searchCustomers(query: string): Promise<Customer[]> {
   return rows.map(mapCustomerRow);
 }
 
-/** Update a customer. */
+/** Update a customer (admin only). */
 export async function updateCustomer(
+  actor: Actor,
   id: string,
   updates: Partial<{ name: string; phone: string | null; address: string | null }>
 ): Promise<void> {
+  requireAdmin(actor, "updateCustomer");
   const db = await getDatabase();
   const fields: string[] = [];
   const values: (string | null)[] = [];

@@ -7,8 +7,15 @@
 
 import { randomUUID } from "expo-crypto";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
 import { createStockMovement } from "@/db/repositories/stock-movements";
+import { requireAdmin } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export interface PurchaseItemInput {
   productId: string;
@@ -91,11 +98,16 @@ function mapPurchaseItemRow(row: Record<string, unknown>): PurchaseItem {
   };
 }
 
-/** Create a purchase atomically: reference, items, stock increment, stock movements, audit log. */
-export async function createPurchase(input: PurchaseInput): Promise<{
+/** Create a purchase atomically (admin only): reference, items, stock increment,
+ * stock movements, audit log. */
+export async function createPurchase(
+  actor: Actor,
+  input: PurchaseInput
+): Promise<{
   purchaseId: string;
   referenceNumber: string;
 }> {
+  requireAdmin(actor, "createPurchase");
   if (!input.items || input.items.length === 0) {
     throw new Error("Purchase must have at least one item");
   }
@@ -331,13 +343,15 @@ export async function listPurchases(supplierId?: string | null): Promise<Purchas
   return rows.map(mapPurchaseRow);
 }
 
-/** Update payment status and amounts for a purchase (e.g. pay supplier). */
+/** Update payment status and amounts for a purchase (admin only). */
 export async function updatePurchasePayment(
+  actor: Actor,
   id: string,
   amountPaid: number,
   paymentMethod: string,
   paymentStatus: "paid" | "partial" | "credit"
 ): Promise<void> {
+  requireAdmin(actor, "updatePurchasePayment");
   const db = await getDatabase();
   const now = new Date().toISOString();
   const purchase = await db.getFirstAsync<{ total: number }>(

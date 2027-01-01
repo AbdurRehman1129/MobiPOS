@@ -199,12 +199,13 @@ export default function ProductForm() {
   const onSubmit = async (values: FormValues) => {
     setError(null);
     setSaving(true);
+    const actor = { userId: user!.id, role: user!.role };
     try {
       const sellingPrice = toMinorUnits(values.sellingPrice);
       const buyingPrice = values.buyingPrice != null ? toMinorUnits(values.buyingPrice) : null;
 
       if (mode === "edit" && product) {
-        await updateProduct(product.id, {
+        await updateProduct(actor, product.id, {
           categoryId: values.categoryId || null,
           name: values.name,
           brand: values.brand || null,
@@ -255,7 +256,7 @@ export default function ProductForm() {
         }
       } else {
         const id = randomUUID();
-        await createProduct({
+        await createProduct(actor, {
           id,
           categoryId: values.categoryId || null,
           name: values.name,
@@ -325,7 +326,8 @@ export default function ProductForm() {
           style: "destructive",
           onPress: async () => {
             try {
-              await deleteProduct(product.id);
+              const actor = { userId: user!.id, role: user!.role };
+              await deleteProduct(actor, product.id);
               await loadProducts();
               router.back();
             } catch (err) {

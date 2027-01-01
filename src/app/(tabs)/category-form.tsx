@@ -87,13 +87,16 @@ export default function CategoryForm() {
     setLoading(true);
     try {
       if (mode === "edit" && categoryId) {
-        await updateCategory(categoryId, { name: values.name, description: values.description ?? null });
+        await updateCategory({ userId: user!.id, role: user!.role }, categoryId, {
+          name: values.name,
+          description: values.description ?? null,
+        });
       } else {
-        await createCategory({
-        id: randomUUID(),
-        name: values.name,
-        description: values.description ?? null,
-      });
+        await createCategory({ userId: user!.id, role: user!.role }, {
+          id: randomUUID(),
+          name: values.name,
+          description: values.description ?? null,
+        });
       }
       await loadCategories();
       router.back();
@@ -116,7 +119,7 @@ export default function CategoryForm() {
           style: "destructive",
           onPress: async () => {
             try {
-              await deleteCategory(categoryId);
+              await deleteCategory({ userId: user!.id, role: user!.role }, categoryId);
               await loadCategories();
               router.back();
             } catch (err) {

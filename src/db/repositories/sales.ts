@@ -7,8 +7,15 @@
 
 import { randomUUID } from "expo-crypto";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
 import { createStockMovement } from "@/db/repositories/stock-movements";
+import { requireRole } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export interface SaleItemInput {
   productId: string;
@@ -98,8 +105,13 @@ function mapSaleItemRow(row: Record<string, unknown>): SaleItem {
   };
 }
 
-/** Create a sale atomically: invoice, items, stock decrement, payments, audit log. */
-export async function createSale(input: CreateSaleInput): Promise<{ saleId: string; invoiceNumber: string }> {
+/** Create a sale atomically (admin or cashier): invoice, items, stock decrement,
+ * payments, audit log. */
+export async function createSale(
+  actor: Actor,
+  input: CreateSaleInput
+): Promise<{ saleId: string; invoiceNumber: string }> {
+  requireRole(actor, ["admin", "cashier"], "createSale");
   if (!input.items || input.items.length === 0) {
     throw new Error("Sale must have at least one item");
   }

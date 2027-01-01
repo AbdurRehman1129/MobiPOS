@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { SearchField } from "@/components/ui/search-field";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
@@ -39,6 +40,7 @@ interface CartItem {
 export default function PurchaseFormScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<ProductWithCategory[] | undefined>(undefined);
   const [suppliers, setSuppliers] = useState<Supplier[] | undefined>(undefined);
@@ -106,9 +108,10 @@ export default function PurchaseFormScreen() {
         unitCost: item.unitCost,
         serializedDeviceId: null,
       }));
-      await createPurchase({
+      const actor = { userId: user!.id, role: user!.role };
+      await createPurchase(actor, {
         supplierId: selectedSupplierId,
-        userId: "current-user",
+        userId: user!.id,
         items,
         discount: 0,
         notes: "Purchase recorded",

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
@@ -42,6 +43,7 @@ const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 export default function ExpenseFormScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { user } = useAuth();
   const [category, setCategory] = useState<ExpenseCategory>("misc");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -56,12 +58,13 @@ export default function ExpenseFormScreen() {
     if (!Number.isInteger(amt) || amt <= 0) return;
     setSaving(true);
     try {
-      await createExpense({
+      const actor = { userId: user!.id, role: user!.role };
+      await createExpense(actor, {
         category,
         amount: amt,
         description: description.trim() || null,
         expenseDate: expenseDate || today,
-        userId: "current-user",
+        userId: user!.id,
       });
       hapticsLight();
       router.back();

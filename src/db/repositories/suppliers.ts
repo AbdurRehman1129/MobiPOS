@@ -4,7 +4,14 @@
 
 import { randomUUID } from "expo-crypto";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
+import { requireAdmin } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export interface Supplier {
   id: string;
@@ -28,13 +35,17 @@ export function mapSupplierRow(row: Record<string, unknown>): Supplier {
   };
 }
 
-/** Create a new supplier. */
-export async function createSupplier(params: {
-  name: string;
-  phone?: string | null;
-  address?: string | null;
-  contactPerson?: string | null;
-}): Promise<Supplier> {
+/** Create a new supplier (admin only). */
+export async function createSupplier(
+  actor: Actor,
+  params: {
+    name: string;
+    phone?: string | null;
+    address?: string | null;
+    contactPerson?: string | null;
+  }
+): Promise<Supplier> {
+  requireAdmin(actor, "createSupplier");
   const db = await getDatabase();
   const id = randomUUID();
   await db.runAsync(
@@ -86,8 +97,9 @@ export async function searchSuppliers(query: string): Promise<Supplier[]> {
   return rows.map(mapSupplierRow);
 }
 
-/** Update a supplier. */
+/** Update a supplier (admin only). */
 export async function updateSupplier(
+  actor: Actor,
   id: string,
   updates: Partial<{
     name: string;
@@ -96,6 +108,7 @@ export async function updateSupplier(
     contactPerson: string | null;
   }>
 ): Promise<void> {
+  requireAdmin(actor, "updateSupplier");
   const db = await getDatabase();
   const fields: string[] = [];
   const values: (string | null)[] = [];
@@ -117,8 +130,13 @@ export async function updateSupplier(
   await db.runAsync(`UPDATE suppliers SET ${fields.join(", ")} WHERE id = ?`, ...values);
 }
 
-/** Archive (soft-delete) a supplier. */
-export async function setSupplierArchived(id: string, archived: boolean): Promise<void> {
+/** Archive (soft-delete) a supplier (admin only). */
+export async function setSupplierArchived(
+  actor: Actor,
+  id: string,
+  archived: boolean
+): Promise<void> {
+  requireAdmin(actor, "setSupplierArchived");
   const db = await getDatabase();
   await db.runAsync(
     `UPDATE suppliers SET is_archived = ?, updated_at = ? WHERE id = ?`,

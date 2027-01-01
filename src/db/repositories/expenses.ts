@@ -5,8 +5,15 @@
 
 import { randomUUID } from "expo-crypto";
 
+import { Role } from "@/types";
 import { getDatabase } from "@/db/connection";
 import { writeAuditLog } from "@/db/repositories/audit-log";
+import { requireAdmin } from "@/lib/permissions";
+
+export interface Actor {
+  userId: string;
+  role: Role;
+}
 
 export type ExpenseCategory =
   | "rent"
@@ -41,15 +48,19 @@ export function mapExpenseRow(row: Record<string, unknown>): Expense {
   };
 }
 
-/** Create a new expense. */
-export async function createExpense(params: {
-  category: ExpenseCategory;
-  amount: number;
-  description?: string | null;
-  expenseDate: string;
-  receiptImageUri?: string | null;
-  userId: string;
-}): Promise<Expense> {
+/** Create a new expense (admin only). */
+export async function createExpense(
+  actor: Actor,
+  params: {
+    category: ExpenseCategory;
+    amount: number;
+    description?: string | null;
+    expenseDate: string;
+    receiptImageUri?: string | null;
+    userId: string;
+  }
+): Promise<Expense> {
+  requireAdmin(actor, "createExpense");
   const db = await getDatabase();
   const id = randomUUID();
   const now = new Date().toISOString();
@@ -131,8 +142,9 @@ export async function totalExpenses(
   return (row?.total ?? 0) as number;
 }
 
-/** Update an expense. */
+/** Update an expense (admin only). */
 export async function updateExpense(
+  actor: Actor,
   id: string,
   updates: Partial<{
     category: ExpenseCategory;
@@ -142,6 +154,7 @@ export async function updateExpense(
     receiptImageUri: string | null;
   }>
 ): Promise<void> {
+  requireAdmin(actor, "updateExpense");
   const db = await getDatabase();
   const fields: string[] = [];
   const values: (string | number | null)[] = [];
@@ -161,8 +174,9 @@ export async function updateExpense(
   await db.runAsync(`UPDATE expenses SET ${fields.join(", ")} WHERE id = ?`, ...values);
 }
 
-/** Delete an expense. */
-export async function deleteExpense(id: string): Promise<void> {
+/** Delete an expense (admin only). */
+export async function deleteExpense(actor: Actor, id: string): Promise<void> {
+  requireAdmin(actor, "deleteExpense");
   const db = await getDatabase();
   await db.runAsync(`DELETE FROM expenses WHERE id = ?`, id);
 }

@@ -283,7 +283,8 @@ export default function SellScreen() {
 
     setIsSubmitting(true);
     try {
-      const { saleId, invoiceNumber } = await createSale({
+      const actor = { userId: user!.id, role: user!.role };
+      const { saleId, invoiceNumber } = await createSale(actor, {
         customerId,
         userId: user!.id,
         items: cart.map((item) => ({

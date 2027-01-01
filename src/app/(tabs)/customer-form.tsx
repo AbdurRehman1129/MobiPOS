@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/hooks/use-auth";
 import { createCustomer, updateCustomer, getCustomerById } from "@/db";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
@@ -21,6 +22,7 @@ import { useState } from "react";
 export default function CustomerFormScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { user } = useAuth();
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -32,14 +34,15 @@ export default function CustomerFormScreen() {
     if (!name.trim()) return;
     setSaving(true);
     try {
+      const actor = { userId: user!.id, role: user!.role };
       if (customerId) {
-        await updateCustomer(customerId, {
+        await updateCustomer(actor, customerId, {
           name: name.trim(),
           phone: phone.trim() || null,
           address: address.trim() || null,
         });
       } else {
-        await createCustomer({
+        await createCustomer(actor, {
           name: name.trim(),
           phone: phone.trim() || null,
           address: address.trim() || null,
