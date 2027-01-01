@@ -9,9 +9,9 @@ export type ThemedTextProps = TextProps & {
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
-  const theme = useTheme();
+  const theme = useTheme() as unknown as Record<string, string | undefined>;
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+  return <Text style={[{ color: themeColor ? theme[themeColor] : undefined }, styles[type], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({

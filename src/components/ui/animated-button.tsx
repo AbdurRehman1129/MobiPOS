@@ -1,0 +1,126 @@
+/**
+ * AnimatedButton — premium pressable button with Reanimated spring feedback
+ * and optional haptics. Use this for all primary CTAs across the app.
+ */
+
+import { Pressable, StyleSheet, Text, type ViewProps } from "react-native";
+import { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+
+import { useTheme } from "@/hooks/use-theme";
+import { BorderRadius, Motion } from "@/theme/tokens";
+import { hapticsLight } from "@/lib/haptics";
+
+export type AnimatedButtonProps = ViewProps & {
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+  disabled?: boolean;
+  loading?: boolean;
+  onPress?: () => void;
+  children?: React.ReactNode;
+  haptic?: boolean;
+};
+
+const SIZE_CONFIG: Record<string, { paddingVertical: number; paddingHorizontal: number; minHeight: number }> = {
+  sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
+  md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
+  lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
+};
+
+const VARIANT_STYLES: Record<string, (theme: ReturnType<typeof useTheme>) => object> = {
+  primary: (theme) => ({ backgroundColor: theme.colors.brand }),
+  secondary: (theme) => ({ backgroundColor: theme.colors.success }),
+  outline: (theme) => ({
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: theme.colors.brand,
+  }),
+  ghost: (theme) => ({ backgroundColor: "transparent" }),
+  danger: (theme) => ({ backgroundColor: theme.colors.error }),
+};
+
+export function AnimatedButton({
+  variant = "primary",
+  size = "md",
+  disabled = false,
+  loading = false,
+  onPress,
+  children,
+  style,
+  haptic = true,
+  ...otherProps
+}: AnimatedButtonProps) {
+  const theme = useTheme();
+
+  const pressed = useSharedValue(1);
+
+  const handlePressIn = () => {
+    if (disabled || loading) return;
+    pressed.value = withSpring(0.92, Motion.springQuick);
+    hapticsLight();
+  };
+
+  const handlePressOut = () => {
+    if (disabled || loading) return;
+    pressed.value = withSpring(1, Motion.springQuick);
+  };
+
+  const handlePress = () => {
+    if (disabled || loading) return;
+    if (haptic) hapticsLight();
+    onPress?.();
+  };
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pressed.value }],
+  }));
+
+  const labelColor = (() => {
+    if (disabled) return theme.colors.textMuted;
+    if (variant === "outline" || variant === "ghost") return theme.colors.brand;
+    return theme.colors.inverse;
+  })();
+
+  const sizeConfig = SIZE_CONFIG[size];
+  const variantStyle = VARIANT_STYLES[variant] ? VARIANT_STYLES[variant](theme) : VARIANT_STYLES.primary(theme);
+
+  return (
+    <Pressable
+      disabled={disabled || loading}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={handlePress}
+      style={[
+        buttonStyles.container,
+        sizeConfig,
+        variantStyle,
+        disabled && buttonStyles.disabled,
+        style,
+        animatedStyle,
+      ]}
+      {...otherProps}
+    >
+      <Text
+        style={[
+          buttonStyles.label,
+          {
+            color: loading ? theme.colors.textMuted : labelColor,
+            fontSize: size === "sm" ? 12 : size === "md" ? 14 : 15,
+          },
+        ]}
+      >
+        {loading ? "Loading…" : children}
+      </Text>
+    </Pressable>
+  );
+}
+
+const buttonStyles = StyleSheet.create({
+  container: {
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  disabled: { opacity: 0.5 },
+  label: { textAlign: "center", fontWeight: "700" },
+});
