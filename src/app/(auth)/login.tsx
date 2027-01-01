@@ -9,6 +9,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 
 import {
   AnimatedButton,
+  Icon,
   Input,
   PremiumCard,
   ThemedText,
@@ -31,13 +32,15 @@ export default function LoginScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const isReady = username.length > 0 && pin.length > 0;
+
   const handlePress = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
       const ok = await login(username, pin);
       if (!ok) {
-        const msg = "Invalid username or PIN. Default admin PIN is 1234.";
+        const msg = "Invalid username or PIN.";
         setError(msg);
         showToast({ message: msg, type: "error" });
         hapticsLight();
@@ -96,13 +99,6 @@ export default function LoginScreen() {
             >
               Manage Smart. Sell Better.
             </ThemedText>
-            <ThemedText
-              variant="captionSmall"
-              color="textMuted"
-              style={styles.dividerHint}
-            >
-              Shop unlock
-            </ThemedText>
           </View>
 
           {/* Login card */}
@@ -125,6 +121,7 @@ export default function LoginScreen() {
                   { backgroundColor: theme.colors.errorLight },
                 ]}
               >
+                <Icon name="warning" size={16} color="error" style={styles.errorIcon} />
                 <ThemedText variant="caption" color="error" style={styles.errorText}>
                   {error}
                 </ThemedText>
@@ -149,19 +146,20 @@ export default function LoginScreen() {
                 keyboardType="numeric"
                 maxLength={6}
                 autoCorrect={false}
+                iconPosition="right"
                 icon={
                   <Pressable
                     onPress={togglePinVisibility}
                     hitSlop={8}
                     accessibilityRole="button"
                     accessibilityLabel={pinVisible ? "Hide PIN" : "Show PIN"}
+                    style={styles.togglePressable}
                   >
-                    <ThemedText
-                      variant="captionSmall"
+                    <Icon
+                      name={pinVisible ? "eyeOff" : "eye"}
+                      size={18}
                       color="textMuted"
-                    >
-                      {pinVisible ? "show" : "hide"}
-                    </ThemedText>
+                    />
                   </Pressable>
                 }
               />
@@ -170,22 +168,13 @@ export default function LoginScreen() {
             <AnimatedButton
               variant="primary"
               size="lg"
-              disabled={loading || username.length === 0 || pin.length === 0}
+              disabled={loading || !isReady}
               onPress={handlePress}
               loading={loading}
               haptic
-              style={styles.unlockButton}
             >
               Unlock Shop
             </AnimatedButton>
-
-            <ThemedText
-              variant="captionSmall"
-              color="textMuted"
-              style={styles.hint}
-            >
-              Default: username `admin`, PIN `1234` (change on first use).
-            </ThemedText>
           </PremiumCard>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -201,17 +190,17 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -Spacing.xxl,
     right: -Spacing.xxl,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
   },
   circle2: {
     position: "absolute",
     bottom: -Spacing.lg,
     left: -Spacing.lg,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
   },
   keyboardAvoiding: {
     flex: 1,
@@ -239,12 +228,6 @@ const styles = StyleSheet.create({
   },
   tagline: {
     textAlign: "center",
-    marginBottom: Spacing.xs,
-  },
-  dividerHint: {
-    textAlign: "center",
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
     marginBottom: Spacing.xxxl,
   },
   card: {
@@ -264,6 +247,9 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     marginBottom: Spacing.xxl,
   },
+  togglePressable: {
+    padding: Spacing.xs,
+  },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -272,15 +258,8 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
     marginBottom: Spacing.lg,
   },
+  errorIcon: {},
   errorText: {
-    textAlign: "left",
     flex: 1,
-  },
-  unlockButton: {
-    width: "100%",
-  },
-  hint: {
-    textAlign: "center",
-    marginTop: Spacing.xs,
   },
 });

@@ -13,6 +13,7 @@ export type InputProps = TextInputProps & {
   label?: string;
   error?: string;
   icon?: React.ReactNode;
+  iconPosition?: "left" | "right";
   containerStyle?: ViewProps["style"];
 };
 
@@ -20,6 +21,7 @@ export function Input({
   label,
   error,
   icon,
+  iconPosition = "left",
   style,
   containerStyle,
   ...props
@@ -45,17 +47,22 @@ export function Input({
         </ThemedText>
       )}
       <View style={wrapperStyle}>
-        {icon && <View style={inputStyles.iconWrapper}>{icon}</View>}
+        {icon && iconPosition !== "right" && (
+          <View style={inputStyles.iconWrapper}>{icon}</View>
+        )}
         <TextInput
           accessibilityLabel={label}
           style={[
             inputStyles.input,
             { color: theme.colors.text },
-            icon ? inputStyles.inputWithIcon : undefined,
+            icon ? (iconPosition === "right" ? inputStyles.inputWithRightIcon : inputStyles.inputWithIcon) : undefined,
           ]}
           placeholderTextColor={theme.colors.textSecondary}
           {...(props as TextInputProps)}
         />
+        {icon && iconPosition === "right" && (
+          <View style={inputStyles.iconWrapperRight}>{icon}</View>
+        )}
       </View>
       {hasError && (
         <ThemedText variant="caption" color={theme.colors.error} style={inputStyles.errorText}>
@@ -77,6 +84,8 @@ const inputStyles = StyleSheet.create({
     height: 48,
   },
   inputWithIcon: { paddingLeft: Spacing.sm },
+  inputWithRightIcon: { paddingRight: Spacing.sm },
   iconWrapper: { marginRight: Spacing.sm },
+  iconWrapperRight: { marginLeft: Spacing.sm },
   errorText: { marginTop: 2 },
 });

@@ -135,6 +135,6 @@ const buttonStyles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  disabled: { opacity: 0.5 },
+  disabled: { opacity: 0.75 },
   label: { textAlign: "center" },
 });

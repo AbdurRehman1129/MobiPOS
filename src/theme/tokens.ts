@@ -192,6 +192,8 @@ export const Icons = {
   mobile: "▭",
   edit: "✎",
   trash: "✕",
+  eye: "◉",
+  eyeOff: "⊗",
 } as const;
 
 export type IconName = keyof typeof Icons;
