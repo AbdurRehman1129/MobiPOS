@@ -18,14 +18,33 @@ export interface CategoryChipProps extends ViewProps {
 export function CategoryChip({ label, active, onPress, disabled, style, ...otherProps }: CategoryChipProps) {
   const theme = useTheme();
 
+  const borderColor = active
+    ? theme.colors.brand
+    : disabled
+      ? theme.colors.borderLight
+      : theme.colors.border;
+  const backgroundColor = active
+    ? theme.colors.brandSurface
+    : disabled
+      ? theme.colors.surfaceDisabled
+      : theme.colors.surface;
+  const labelColor = active
+    ? theme.colors.brandText
+    : disabled
+      ? theme.colors.textMuted
+      : theme.colors.textSecondary;
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       style={[
         chipStyles.container,
-        active && chipStyles.active,
-        disabled && chipStyles.disabled,
+        {
+          borderColor,
+          backgroundColor,
+          ...(disabled && { opacity: 0.6 }),
+        },
         style,
       ]}
       {...otherProps}
@@ -33,11 +52,7 @@ export function CategoryChip({ label, active, onPress, disabled, style, ...other
       <ThemedText
         variant="captionSmall"
         weight="medium"
-        style={[
-          chipStyles.label,
-          active ? chipStyles.activeLabel : chipStyles.labelDefault,
-          disabled && chipStyles.disabledLabel,
-        ]}
+        style={[chipStyles.label, { color: labelColor }]}
       >
         {label}
       </ThemedText>
@@ -57,17 +72,5 @@ const chipStyles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "flex-start",
   },
-  active: {
-    backgroundColor: "#E0F2F1",
-    borderColor: "#0F766E",
-  },
-  disabled: {
-    opacity: 0.5,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#F1F5F9",
-  },
   label: { fontSize: 12 },
-  labelDefault: { color: "#475569" },
-  activeLabel: { color: "#0B5F56" },
-  disabledLabel: { color: "#94A3B8" },
 });

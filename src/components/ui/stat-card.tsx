@@ -1,15 +1,6 @@
-/**
- * StatCard — premium metric card with an animated counter (Reanimated spring)
- * and an icon. Used on the dashboard for revenue, sales, profit, etc.
- */
-
-import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
-import { useEffect } from "react";
-
+import { StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Motion, Spacing, Typography } from "@/theme/tokens";
-import { hapticsSuccess } from "@/lib/haptics";
 
 export interface StatCardProps {
   label: string;
@@ -22,14 +13,6 @@ export interface StatCardProps {
   animateValue?: boolean;
 }
 
-const VARIANT_COLORS: Record<string, { background: string; text: string }> = {
-  brand: { background: "#E0F2F1", text: "#0B5F56" },
-  success: { background: "#ECFDF5", text: "#059669" },
-  warning: { background: "#FFFBEB", text: "#B45309" },
-  error: { background: "#FEF2F2", text: "#DC2626" },
-  info: { background: "#EFF6FF", text: "#1D4ED8" },
-};
-
 export function StatCard({
   label,
   value,
@@ -41,95 +24,62 @@ export function StatCard({
   animateValue = true,
 }: StatCardProps) {
   const theme = useTheme();
-  const config = VARIANT_COLORS[variant];
 
-  const displayValue = useSharedValue(0);
-  const prevValue = useSharedValue(0);
+  const configs: Record<string, { background: string; text: string }> = {
+    brand: { background: theme.colors.brandSurface, text: theme.colors.brandText },
+    success: { background: theme.colors.successLight, text: theme.colors.success },
+    warning: { background: theme.colors.warningLight, text: theme.colors.warning },
+    error: { background: theme.colors.errorLight, text: theme.colors.error },
+    info: { background: theme.colors.brandSurface, text: theme.colors.brandText },
+  };
 
-  useEffect(() => {
-    const numeric = typeof value === "number" ? value : Number(String(value).replace(/[^0-9.-]/g, "")) || 0;
-    prevValue.value = displayValue.value;
-    if (animateValue) {
-      displayValue.value = withSpring(numeric, Motion.springGentle, () => {
-        hapticsSuccess();
-      });
-    } else {
-      displayValue.value = numeric;
-    }
-  }, [value, animateValue]);
-
-  const animatedValueStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + (displayValue.value - prevValue.value) * 0.02 }],
-  }));
-
-  const trendColor = trend?.up ? theme.colors.success : theme.colors.error;
+  const config = configs[variant];
 
   return (
-    <View style={[cardStyles.container, { backgroundColor: config.background }]}>
-      <View style={cardStyles.header}>
-        {icon && <View style={cardStyles.iconWrapper}>{icon}</View>}
-        {trend && (
-          <View style={cardStyles.trendWrapper}>
-            <View style={[cardStyles.trendDot, { backgroundColor: trendColor }]} />
-            <Animated.Text style={[cardStyles.trendText, { color: trendColor }]}>
-              {trend.up ? "↑" : "↓"} {trend.label}
-            </Animated.Text>
+    <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      <View style={styles.header}>
+        {icon != null && (
+          <View style={[styles.icon, { backgroundColor: config.background }]}>
+            {typeof icon === "string" || typeof icon === "number" ? (
+              <Text style={styles.symbol}>{icon}</Text>
+            ) : (
+              icon
+            )}
           </View>
         )}
+        {trend && (
+          <Text style={{ color: trend.up ? theme.colors.success : theme.colors.error, flexShrink: 1 }}>
+            {trend.up ? "↑" : "↓"} {trend.label}
+          </Text>
+        )}
       </View>
-      <View style={cardStyles.labelWrapper}>
-        <Animated.Text style={[cardStyles.label, { color: theme.colors.textSecondary }]}>{label}</Animated.Text>
-      </View>
-      <Animated.Text style={[cardStyles.value, animatedValueStyle, { color: config.text }]}>
-        {prefix}{Math.round(displayValue.value * 100) / 100}{suffix}
+      <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{label}</Text>
+      <Animated.Text
+        entering={animateValue ? FadeIn.duration(180) : undefined}
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={[styles.value, { color: config.text }]}
+      >
+        {prefix}
+        {value}
+        {suffix}
       </Animated.Text>
     </View>
   );
 }
 
-const cardStyles = StyleSheet.create({
-  container: {
-    borderRadius: BorderRadius.lg,
-    padding: 16,
-    minWidth: 150,
+const styles = StyleSheet.create({
+  card: {
+    flexBasis: "46%",
+    flexGrow: 1,
+    minWidth: 116,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 14,
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  iconWrapper: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  trendWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  trendDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  trendText: {
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  labelWrapper: { marginBottom: 4 },
-  label: {
-    fontSize: 12,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  value: {
-    ...Typography.money,
-    fontSize: 22,
-  },
+  header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
+  icon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  symbol: { fontSize: 18 },
+  label: { fontSize: 13, fontWeight: "600", marginBottom: 4, flexGrow: 1 },
+  value: { fontSize: 23, fontWeight: "800", fontVariant: ["tabular-nums"], letterSpacing: -0.5 },
 });

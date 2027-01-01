@@ -19,14 +19,12 @@ import {
   ThemedText,
   ThemedView,
 } from "@/components/ui";
-import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/types";
 import { listRecentStockMovements, type StockMovementWithProduct } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
 
 export default function Inventory() {
-  const theme = useTheme();
   const { user } = useAuth();
   const router = useRouter();
   const isAdmin = user?.role === "admin";
@@ -54,45 +52,28 @@ export default function Inventory() {
     return () => clearTimeout(timer);
   }, [loadProducts, loadCategories, loadRecent]);
 
-  const totalStockValue = products.reduce(
-    (sum, p) => sum + p.stockQuantity * (p.sellingPrice || 0),
-    0
-  );
+  const totalStockValue = products.reduce((sum, p) => sum + p.stockQuantity * (p.sellingPrice || 0), 0);
 
-  const lowStockCount = products.filter(
-    (p) => p.stockQuantity > 0 && p.isLowStock
-  ).length;
+  const lowStockCount = products.filter((p) => p.stockQuantity > 0 && p.isLowStock).length;
   const outOfStockCount = products.filter((p) => p.isOutOfStock).length;
   const attention = products.filter((p) => p.isLowStock || p.isOutOfStock);
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <ThemedView style={styles.header} px={20} py={20}>
           <ThemedText variant="heading" weight="bold" color="text" style={styles.title}>
             Inventory
           </ThemedText>
-          <ThemedText
-            variant="caption"
-            color="textSecondary"
-            style={styles.subtitle}
-          >
+          <ThemedText variant="caption" color="textSecondary" style={styles.subtitle}>
             Track stock, categories, and product movement
           </ThemedText>
         </ThemedView>
 
         {/* Stat cards */}
         <ThemedView style={styles.stats} px={20}>
-          <StatCard
-            label="Total products"
-            value={products.length}
-            variant="brand"
-            icon="📦"
-          />
+          <StatCard label="Total products" value={products.length} variant="brand" icon="📦" />
           <StatCard
             label="Low stock"
             value={lowStockCount}
@@ -105,21 +86,12 @@ export default function Inventory() {
             variant={outOfStockCount > 0 ? "error" : "success"}
             icon="📭"
           />
-          <StatCard
-            label="Stock value"
-            value={totalStockValue}
-            prefix="Rs "
-            variant="brand"
-            icon="💰"
-          />
+          <StatCard label="Stock value" value={formatMoney(totalStockValue)} variant="brand" icon="💰" />
         </ThemedView>
 
         {/* Quick actions */}
         <ThemedView style={styles.section} px={20} mb={12}>
-          <SectionHeader
-            title="Quick actions"
-            subtitle="Speed up your daily workflow"
-          />
+          <SectionHeader title="Quick actions" subtitle="Speed up your daily workflow" />
           <ThemedView style={styles.actionsGrid} mt={8}>
             <QuickAction
               label="Categories"
@@ -144,7 +116,11 @@ export default function Inventory() {
         <ThemedView style={styles.section} px={20} mb={12}>
           <SectionHeader
             title="Needs attention"
-            subtitle={attention.length === 0 ? "All products are well stocked." : `${attention.length} product(s) need restocking.`}
+            subtitle={
+              attention.length === 0
+                ? "All products are well stocked."
+                : `${attention.length} product(s) need restocking.`
+            }
           />
           {attention.length === 0 ? (
             <EmptyState
@@ -161,12 +137,12 @@ export default function Inventory() {
               contentContainerStyle={styles.attentionList}
               scrollEnabled={false}
               renderItem={({ item }) => (
-                <Pressable onPress={() => {}}>
-                  <PremiumCard
-                    bordered
-                    padding="md"
-                    style={styles.attentionCard}
-                  >
+                <Pressable
+                  onPress={() =>
+                    router.push({ pathname: "/(tabs)/product-detail", params: { id: item.id } })
+                  }
+                >
+                  <PremiumCard bordered padding="md" style={styles.attentionCard}>
                     <ThemedView style={styles.attentionRow}>
                       <ThemedView style={styles.attentionInfo}>
                         <ThemedText
@@ -178,11 +154,7 @@ export default function Inventory() {
                         >
                           {item.name}
                         </ThemedText>
-                        <ThemedText
-                          variant="caption"
-                          color="textSecondary"
-                          style={styles.attentionMeta}
-                        >
+                        <ThemedText variant="caption" color="textSecondary" style={styles.attentionMeta}>
                           {item.categoryName || "Uncategorized"}
                         </ThemedText>
                       </ThemedView>
@@ -215,7 +187,11 @@ export default function Inventory() {
         <ThemedView style={styles.section} px={20} mb={40}>
           <SectionHeader
             title="Recent movements"
-            subtitle={movements.length === 0 ? "No recent stock movements." : `Last ${movements.length} movement(s).`}
+            subtitle={
+              movements.length === 0
+                ? "No recent stock movements."
+                : `Last ${movements.length} movement(s).`
+            }
           />
           {loadingMovements ? (
             <View style={styles.skeletonSection}>
@@ -239,25 +215,14 @@ export default function Inventory() {
               scrollEnabled={false}
               renderItem={({ item }) => (
                 <View style={styles.movementRow}>
-                  <ThemedText
-                    variant="body"
-                    color="text"
-                    style={styles.movementProduct}
-                  >
+                  <ThemedText variant="body" color="text" style={styles.movementProduct}>
                     {item.productName || "Unknown product"}
                   </ThemedText>
                   <ThemedView style={styles.movementMeta}>
-                    <Badge
-                      variant={item.type === "sale" ? "brand" : "default"}
-                      style={styles.badge}
-                    >
+                    <Badge variant={item.type === "sale" ? "brand" : "default"} style={styles.badge}>
                       {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                     </Badge>
-                    <ThemedText
-                      variant="caption"
-                      color="textSecondary"
-                      style={styles.movementQty}
-                    >
+                    <ThemedText variant="caption" color="textSecondary" style={styles.movementQty}>
                       {item.quantity} ×
                     </ThemedText>
                   </ThemedView>
@@ -280,8 +245,8 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   subtitle: { marginTop: 4 },
-  stats: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  section: { marginBottom: 4 },
+  stats: { marginBottom: 22, flexDirection: "row", gap: 10, flexWrap: "wrap" },
+  section: { marginBottom: 20 },
   actionsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -332,7 +297,8 @@ const styles = StyleSheet.create({
   badge: { marginLeft: 8 },
   quickAction: {
     flex: 1,
-    minWidth: 100,
+    minWidth: 82,
+    paddingHorizontal: 4,
     alignItems: "center",
     paddingVertical: 14,
   },
@@ -369,10 +335,7 @@ function QuickAction({
       <ThemedText
         variant="captionSmall"
         weight="medium"
-        style={[
-          styles.quickActionLabel,
-          disabled && styles.quickActionLabelDisabled,
-        ]}
+        style={[styles.quickActionLabel, disabled && styles.quickActionLabelDisabled]}
       >
         {label}
       </ThemedText>

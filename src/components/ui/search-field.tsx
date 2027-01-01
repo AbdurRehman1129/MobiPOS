@@ -2,7 +2,7 @@
  * SearchField — animated search input with clear button and optional icon.
  */
 
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewProps } from "react-native";
+import { Pressable, StyleSheet, Text, View, type TextInputProps, type ViewProps } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { Input } from "@/components/ui/input";
@@ -68,7 +68,7 @@ export function SearchField({
               onPress={onClear}
               style={[searchStyles.clearButton, { backgroundColor: theme.colors.surfaceElevated }]}
             >
-              <Text style={searchStyles.clearText}>✕</Text>
+              <Text style={[searchStyles.clearText, { color: theme.colors.textSecondary }]}>✕</Text>
             </Pressable>
           )}
         </Animated.View>
@@ -90,7 +90,7 @@ export function SearchField({
               onPress={onClear}
               style={[searchStyles.clearButton, { backgroundColor: theme.colors.surfaceElevated }]}
             >
-              <Text style={searchStyles.clearText}>✕</Text>
+              <Text style={[searchStyles.clearText, { color: theme.colors.textSecondary }]}>✕</Text>
             </Pressable>
           )}
         </Animated.View>
@@ -105,10 +105,8 @@ const searchStyles = StyleSheet.create({
   wrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
     overflow: "hidden",
   },
   inputContainer: { flex: 1 },

@@ -2,6 +2,7 @@ import { StyleSheet, TextInput, View, type TextInputProps, type ViewProps } from
 
 import { useTheme } from "@/hooks/use-theme";
 import { ThemedText } from "@/components/ui/themed-text";
+import { BorderRadius } from "@/theme/tokens";
 
 export type InputProps = TextInputProps & {
   label?: string;
@@ -22,6 +23,16 @@ export function Input({
 
   const hasError = !!error;
 
+  const wrapperStyle = [
+    inputStyles.wrapper,
+    hasError ? { borderColor: theme.colors.error, backgroundColor: theme.colors.errorLight } : {
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.surface,
+    },
+    { borderWidth: 1, borderRadius: BorderRadius.md, paddingHorizontal: 12, minHeight: 48 },
+    style,
+  ];
+
   return (
     <View style={[{ gap: 6 }, containerStyle]}>
       {label && (
@@ -29,16 +40,14 @@ export function Input({
           {label}
         </ThemedText>
       )}
-      <View
-        style={[
-          inputStyles.wrapper,
-          hasError ? inputStyles.errorBorder : inputStyles.defaultBorder,
-          style,
-        ]}
-      >
+      <View style={wrapperStyle}>
         {icon && <View style={inputStyles.iconWrapper}>{icon}</View>}
         <TextInput
-          style={[inputStyles.input, icon ? inputStyles.inputWithIcon : undefined]}
+          style={[
+            inputStyles.input,
+            { color: theme.colors.text },
+            icon ? inputStyles.inputWithIcon : undefined,
+          ]}
           placeholderTextColor={theme.colors.textSecondary}
           {...(props as TextInputProps)}
         />
@@ -58,25 +67,8 @@ const inputStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
-  defaultBorder: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    minHeight: 48,
-  },
-  errorBorder: {
-    borderWidth: 1,
-    borderColor: "#EF4444",
-    backgroundColor: "#FEF2F2",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    minHeight: 48,
-  },
   input: {
     flex: 1,
-    color: "#0F172A",
     height: 48,
   },
   inputWithIcon: { paddingLeft: 8 },

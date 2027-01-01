@@ -4,11 +4,13 @@
  */
 
 import { Pressable, StyleSheet, Text, type ViewProps } from "react-native";
-import { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { useTheme } from "@/hooks/use-theme";
 import { BorderRadius, Motion } from "@/theme/tokens";
 import { hapticsLight } from "@/lib/haptics";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type AnimatedButtonProps = ViewProps & {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
@@ -20,7 +22,10 @@ export type AnimatedButtonProps = ViewProps & {
   haptic?: boolean;
 };
 
-const SIZE_CONFIG: Record<string, { paddingVertical: number; paddingHorizontal: number; minHeight: number }> = {
+const SIZE_CONFIG: Record<
+  string,
+  { paddingVertical: number; paddingHorizontal: number; minHeight: number }
+> = {
   sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
   md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
   lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
@@ -56,7 +61,6 @@ export function AnimatedButton({
   const handlePressIn = () => {
     if (disabled || loading) return;
     pressed.value = withSpring(0.92, Motion.springQuick);
-    hapticsLight();
   };
 
   const handlePressOut = () => {
@@ -77,14 +81,16 @@ export function AnimatedButton({
   const labelColor = (() => {
     if (disabled) return theme.colors.textMuted;
     if (variant === "outline" || variant === "ghost") return theme.colors.brand;
-    return theme.colors.inverse;
+    return theme.name === "dark" && variant === "primary" ? "#042F2E" : theme.colors.inverse;
   })();
 
   const sizeConfig = SIZE_CONFIG[size];
-  const variantStyle = VARIANT_STYLES[variant] ? VARIANT_STYLES[variant](theme) : VARIANT_STYLES.primary(theme);
+  const variantStyle = VARIANT_STYLES[variant]
+    ? VARIANT_STYLES[variant](theme)
+    : VARIANT_STYLES.primary(theme);
 
   return (
-    <Pressable
+    <AnimatedPressable
       disabled={disabled || loading}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
@@ -99,18 +105,22 @@ export function AnimatedButton({
       ]}
       {...otherProps}
     >
-      <Text
-        style={[
-          buttonStyles.label,
-          {
-            color: loading ? theme.colors.textMuted : labelColor,
-            fontSize: size === "sm" ? 12 : size === "md" ? 14 : 15,
-          },
-        ]}
-      >
-        {loading ? "Loading…" : children}
-      </Text>
-    </Pressable>
+      {!loading && typeof children !== "string" && typeof children !== "number" ? (
+        children
+      ) : (
+        <Text
+          style={[
+            buttonStyles.label,
+            {
+              color: loading ? theme.colors.textMuted : labelColor,
+              fontSize: size === "sm" ? 12 : size === "md" ? 14 : 15,
+            },
+          ]}
+        >
+          {loading ? "Loading…" : children}
+        </Text>
+      )}
+    </AnimatedPressable>
   );
 }
 

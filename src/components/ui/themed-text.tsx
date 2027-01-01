@@ -8,21 +8,17 @@ export type ThemedTextProps = TextProps & {
   weight?: "regular" | "medium" | "semibold" | "bold";
 };
 
-export function ThemedText({
-  style,
-  variant = "body",
-  color,
-  weight = "regular",
-  ...rest
-}: ThemedTextProps) {
+export function ThemedText({ style, variant = "body", color, weight, ...rest }: ThemedTextProps) {
   const theme = useTheme();
 
   return (
     <Text
       style={[
-        { color: color ? (color as any) : theme.colors.text },
+        {
+          color: color ? (theme.colors[color as keyof typeof theme.colors] ?? color) : theme.colors.text,
+        },
         textStyles[variant],
-        weightStyles[weight],
+        weight && weightStyles[weight],
         style,
       ]}
       {...rest}

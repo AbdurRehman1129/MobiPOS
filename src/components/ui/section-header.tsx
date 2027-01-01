@@ -6,7 +6,7 @@ import { StyleSheet, View, type ViewProps } from "react-native";
 
 import { ThemedText } from "@/components/ui/themed-text";
 import { useTheme } from "@/hooks/use-theme";
-import { Spacing, Typography } from "@/theme/tokens";
+import { Typography } from "@/theme/tokens";
 
 export interface SectionHeaderProps extends ViewProps {
   title: string;
@@ -33,11 +33,26 @@ export function SectionHeader({
         <ThemedText variant="body" weight="semibold" style={headerStyles.title}>
           {title}
         </ThemedText>
-        {subtitle && <ThemedText variant="captionSmall" color={theme.colors.textMuted} style={headerStyles.subtitle}>{subtitle}</ThemedText>}
+        {subtitle && (
+          <ThemedText
+            variant="captionSmall"
+            color={theme.colors.textMuted}
+            style={headerStyles.subtitle}
+          >
+            {subtitle}
+          </ThemedText>
+        )}
       </View>
       <View style={headerStyles.actions}>
         {actionLabel && onActionPress ? (
-          <ThemedText variant="captionSmall" weight="medium" color={theme.colors.brand} style={headerStyles.actionLabel}>
+          <ThemedText
+            accessibilityRole="button"
+            onPress={onActionPress}
+            variant="caption"
+            weight="medium"
+            color={theme.colors.brand}
+            style={headerStyles.actionLabel}
+          >
             {actionLabel}
           </ThemedText>
         ) : null}
@@ -61,5 +76,5 @@ const headerStyles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  actionLabel: {},
+  actionLabel: { paddingVertical: 8, paddingHorizontal: 4 },
 });

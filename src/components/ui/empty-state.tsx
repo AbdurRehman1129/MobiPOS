@@ -3,7 +3,7 @@
  * subtitle, and optional primary action.
  */
 
-import { Pressable, StyleSheet, View, type ViewProps } from "react-native";
+import { StyleSheet, type ViewProps } from "react-native";
 
 import { AnimatedButton } from "@/components/ui/animated-button";
 import { ThemedText } from "@/components/ui/themed-text";
@@ -25,19 +25,25 @@ export function EmptyState({
   subtitle,
   actionLabel,
   onActionPress,
-  iconSize = 56,
+  iconSize = 36,
   style,
   ...otherProps
 }: EmptyStateProps) {
   return (
     <ThemedView style={[emptyStyles.container, style]} {...otherProps}>
       <ThemedView style={emptyStyles.iconWrapper}>
-        <ThemedText variant="body" style={{ fontSize: iconSize }}>{icon}</ThemedText>
+        <ThemedText variant="body" style={{ fontSize: iconSize, lineHeight: iconSize + 10 }}>
+          {icon}
+        </ThemedText>
       </ThemedView>
       <ThemedText variant="body" weight="semibold" style={emptyStyles.title}>
         {title}
       </ThemedText>
-      {subtitle && <ThemedText variant="caption" color="textSecondary" style={emptyStyles.subtitle}>{subtitle}</ThemedText>}
+      {subtitle && (
+        <ThemedText variant="caption" color="textSecondary" style={emptyStyles.subtitle}>
+          {subtitle}
+        </ThemedText>
+      )}
       {actionLabel && onActionPress && (
         <AnimatedButton
           variant="outline"
@@ -58,8 +64,8 @@ const emptyStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
-    paddingVertical: 40,
-    gap: 12,
+    paddingVertical: 24,
+    gap: 6,
   },
   iconWrapper: {
     marginBottom: 4,

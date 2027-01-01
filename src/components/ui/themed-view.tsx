@@ -57,7 +57,5 @@ export function ThemedView({
     ...(flex != null ? { flex } : {}),
   } as ViewProps["style"];
 
-  return (
-    <View style={[bg ? {} : { backgroundColor }, spacing, style]} {...otherProps} />
-  );
+  return <View style={[bg ? { backgroundColor } : undefined, spacing, style]} {...otherProps} />;
 }

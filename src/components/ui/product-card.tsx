@@ -3,7 +3,7 @@
  * badge, price, and quick add-to-cart action. Used in inventory and sell grids.
  */
 
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { Image } from "expo-image";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { AnimatedButton } from "@/components/ui/animated-button";
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Spacing, Typography } from "@/theme/tokens";
+import { BorderRadius, Typography } from "@/theme/tokens";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import type { ProductWithCategory } from "@/db";
@@ -47,8 +47,11 @@ export function ProductCard({
   const imageUri = product.imageUri ? { uri: product.imageUri } : undefined;
 
   return (
-    <ThemedView style={cardStyles.container} bg="surface">
-      <ThemedView style={cardStyles.thumbWrapper}>
+    <ThemedView
+      style={[cardStyles.container, { borderColor: theme.colors.border }]}
+      bg="surface"
+    >
+      <ThemedView style={[cardStyles.thumbWrapper, { borderRightColor: theme.colors.borderLight }]}>
         {imageUri ? (
           <Image
             source={imageUri}
@@ -78,7 +81,7 @@ export function ProductCard({
           </ThemedText>
         ) : null}
         <ThemedView style={cardStyles.priceRow}>
-          <ThemedText variant="body" weight="bold" style={cardStyles.price}>
+          <ThemedText variant="body" weight="bold" style={[cardStyles.price, { color: theme.colors.brandDark }]}>
             {formatMoney(product.sellingPrice)}
           </ThemedText>
           {showActions && !outOfStock && (
@@ -89,7 +92,10 @@ export function ProductCard({
                 hapticsLight();
                 onAddToCart?.(product);
               }}
-              style={cardStyles.addButton}
+              style={[
+                cardStyles.addButton,
+                { borderColor: theme.colors.brandDark, backgroundColor: theme.colors.brandSurface },
+              ]}
               haptic={false}
             >
               +
@@ -109,16 +115,13 @@ const cardStyles = StyleSheet.create({
   container: {
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
     overflow: "hidden",
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
   },
   thumbWrapper: {
     width: 80,
     height: 80,
     borderRightWidth: 1,
-    borderRightColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
@@ -158,15 +161,12 @@ const cardStyles = StyleSheet.create({
   },
   price: {
     ...Typography.moneySmall,
-    color: "#0F766E",
   },
   addButton: {
     minWidth: 32,
     minHeight: 32,
     paddingHorizontal: 6,
     paddingVertical: 4,
-    borderColor: "#0F766E",
-    backgroundColor: "#E0F2F1",
   },
   pressHint: { width: 8 },
 });

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
 import { ThemedText } from "@/components/ui/themed-text";
+import { BorderRadius } from "@/theme/tokens";
 
 export type ButtonProps = ViewProps & {
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
@@ -31,11 +32,35 @@ export function Button({
     return theme.colors.inverse;
   })();
 
+  const buttonVariants = {
+    primary: { backgroundColor: theme.colors.brand },
+    secondary: { backgroundColor: theme.colors.success },
+    outline: {
+      backgroundColor: "transparent",
+      borderWidth: 1.5,
+      borderColor: theme.colors.brand,
+    },
+    ghost: { backgroundColor: "transparent" },
+    danger: { backgroundColor: theme.colors.error },
+  };
+
+  const buttonSizes = {
+    sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
+    md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
+    lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
+  } as const;
+
   return (
     <Pressable
       disabled={disabled || loading}
       onPress={onPress}
-      style={[buttonStyles.container, buttonSizes[size], buttonVariants[variant], disabled && buttonStyles.disabled, style]}
+      style={[
+        buttonStyles.container,
+        buttonSizes[size],
+        buttonVariants[variant],
+        disabled && buttonStyles.disabled,
+        style,
+      ]}
       {...otherProps}
     >
       {loading ? (
@@ -51,23 +76,9 @@ export function Button({
   );
 }
 
-const buttonSizes = {
-  sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
-  md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
-  lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
-} as const;
-
-const buttonVariants = {
-  primary: { backgroundColor: "#0F766E" },
-  secondary: { backgroundColor: "#10B981" },
-  outline: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: "#0F766E" },
-  ghost: { backgroundColor: "transparent" },
-  danger: { backgroundColor: "#EF4444" },
-} as const;
-
 const buttonStyles = StyleSheet.create({
   container: {
-    borderRadius: 10,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",

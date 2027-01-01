@@ -4,10 +4,16 @@
  * Business logic (useAuth.login) is unchanged; only the UI is upgraded.
  */
 
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { useState, useCallback } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 
-import { AnimatedButton, Input, PremiumCard, ThemedText, ThemedView } from "@/components/ui";
+import {
+  AnimatedButton,
+  Input,
+  PremiumCard,
+  ThemedText,
+  ThemedView,
+} from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
@@ -20,12 +26,11 @@ export default function LoginScreen() {
 
   const [username, setUsername] = useState("");
   const [pin, setPin] = useState("");
+  const [pinVisible, setPinVisible] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (isAuthenticated) return null;
-
-  const handlePress = async () => {
+  const handlePress = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
@@ -44,106 +49,135 @@ export default function LoginScreen() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [username, pin, login, showToast]);
+
+  if (isAuthenticated) return null;
 
   return (
-    <ThemedView
-      bg="background"
-      px={20}
-      py={16}
-      flex={1}
-      style={styles.container}
-    >
+    <ThemedView bg="background" flex={1} style={styles.container}>
+      {/* Decorative brand circles for visual depth */}
+      <View style={styles.circle1} />
+      <View style={styles.circle2} />
+
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoiding}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 70 : 0}
       >
-        {/* Brand lockup */}
-        <View style={styles.brandStack}>
-          <ThemedView
-            style={[styles.logoBadge, { borderRadius: 20 }]}
-            bg="brandSurface"
-            px={14}
-            py={10}
-          >
-            <ThemedText
-              variant="heading"
-              color="brandText"
-              weight="bold"
-              style={styles.logoText}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Brand lockup */}
+          <View style={styles.brandStack}>
+            <ThemedView
+              style={styles.logoBadge}
+              bg="brandSurface"
             >
-              MobiPOS
+              <ThemedText
+                variant="heading"
+                color="brandText"
+                weight="bold"
+                style={styles.logoText}
+              >
+                MobiPOS
+              </ThemedText>
+            </ThemedView>
+            <ThemedText
+              variant="bodySmall"
+              color="textSecondary"
+              style={styles.tagline}
+            >
+              Manage Smart. Sell Better.
             </ThemedText>
-          </ThemedView>
-          <ThemedText
-            variant="bodySmall"
-            color="textSecondary"
-            style={styles.tagline}
-          >
-            Manage Smart. Sell Better.
-          </ThemedText>
-          <ThemedText
-            variant="captionSmall"
-            color="textMuted"
-            style={styles.dividerHint}
-          >
-            Shop unlock
-          </ThemedText>
-        </View>
-
-        <View style={styles.spacer} />
-
-        {/* Login card */}
-        <PremiumCard elevated padding="lg" style={styles.card}>
-          <ThemedText variant="heading" color="text" style={styles.heading}>
-            Welcome back
-          </ThemedText>
-          <ThemedText
-            variant="bodySmall"
-            color="textSecondary"
-            style={styles.subheading}
-          >
-            Enter your credentials to continue.
-          </ThemedText>
-
-          <View style={styles.inputStack}>
-            <Input
-              label="Username"
-              value={username}
-              onChangeText={setUsername}
-              autoCapitalize="none"
-              autoComplete="username"
-              autoFocus
-            />
-            <Input
-              label="PIN"
-              value={pin}
-              onChangeText={setPin}
-              secureTextEntry
-              keyboardType="numeric"
-              maxLength={6}
-            />
+            <ThemedText
+              variant="captionSmall"
+              color="textMuted"
+              style={styles.dividerHint}
+            >
+              Shop unlock
+            </ThemedText>
           </View>
 
-          <AnimatedButton
-            variant="primary"
-            size="lg"
-            disabled={loading || username.length === 0 || pin.length === 0}
-            onPress={handlePress}
-            loading={loading}
-            haptic
-          >
-            Unlock Shop
-          </AnimatedButton>
+          {/* Login card */}
+          <PremiumCard elevated bordered padding="xl" style={styles.card}>
+            <ThemedText variant="heading" color="text" style={styles.heading}>
+              Welcome back
+            </ThemedText>
+            <ThemedText
+              variant="bodySmall"
+              color="textSecondary"
+              style={styles.subheading}
+            >
+              Enter your credentials to continue.
+            </ThemedText>
 
-          <ThemedText
-            variant="captionSmall"
-            color="textMuted"
-            style={styles.hint}
-          >
-            Default: username `admin`, PIN `1234` (change on first use).
-          </ThemedText>
-        </PremiumCard>
+            {error && (
+              <ThemedView
+                style={[styles.errorBanner, { backgroundColor: theme.colors.errorLight }]}
+              >
+                <ThemedText
+                  variant="caption"
+                  color="error"
+                  style={styles.errorText}
+                >
+                  {error}
+                </ThemedText>
+              </ThemedView>
+            )}
+
+            <View style={styles.inputStack}>
+              <Input
+                label="Username"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoComplete="username"
+                autoCorrect={false}
+                autoFocus
+                icon={<ThemedText variant="body" style={styles.inputIcon}>👤</ThemedText>}
+              />
+              <Input
+                label="PIN"
+                value={pin}
+                onChangeText={setPin}
+                secureTextEntry={!pinVisible}
+                keyboardType="numeric"
+                maxLength={6}
+                autoCorrect={false}
+                icon={
+                  <ThemedText
+                    variant="body"
+                    style={styles.inputIcon}
+                  >
+                    {pinVisible ? "👁️" : "🔒"}
+                  </ThemedText>
+                }
+              />
+            </View>
+
+            <AnimatedButton
+              variant="primary"
+              size="lg"
+              disabled={loading || username.length === 0 || pin.length === 0}
+              onPress={handlePress}
+              loading={loading}
+              haptic
+              style={styles.unlockButton}
+            >
+              Unlock Shop
+            </AnimatedButton>
+
+            <ThemedText
+              variant="captionSmall"
+              color="textMuted"
+              style={styles.hint}
+            >
+              Default: username `admin`, PIN `1234` (change on first use).
+            </ThemedText>
+          </PremiumCard>
+        </ScrollView>
       </KeyboardAvoidingView>
     </ThemedView>
   );
@@ -152,11 +186,34 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
+  },
+  circle1: {
+    position: "absolute",
+    top: -60,
+    right: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: "#0F766E22",
+  },
+  circle2: {
+    position: "absolute",
+    bottom: -40,
+    left: -40,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: "#10B98111",
   },
   keyboardAvoiding: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
+    paddingHorizontal: 24,
+    paddingTop: 60,
+    paddingBottom: 40,
   },
   brandStack: {
     alignItems: "center",
@@ -165,6 +222,8 @@ const styles = StyleSheet.create({
   logoBadge: {
     alignItems: "center",
     justifyContent: "center",
+    padding: 16,
+    borderRadius: 22,
     marginBottom: 12,
   },
   logoText: {
@@ -172,20 +231,17 @@ const styles = StyleSheet.create({
   },
   tagline: {
     textAlign: "center",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   dividerHint: {
     textAlign: "center",
     textTransform: "uppercase",
-    letterSpacing: 1,
-    marginBottom: 24,
-  },
-  spacer: {
-    flex: 1,
+    letterSpacing: 1.2,
+    marginBottom: 40,
   },
   card: {
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 420,
     alignSelf: "center",
   },
   heading: {
@@ -198,10 +254,28 @@ const styles = StyleSheet.create({
   },
   inputStack: {
     gap: 12,
-    marginBottom: 20,
+    marginBottom: 24,
+  },
+  inputIcon: {
+    fontSize: 18,
+  },
+  errorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 10,
+    borderRadius: 10,
+    marginBottom: 16,
+  },
+  errorText: {
+    textAlign: "left",
+    flex: 1,
+  },
+  unlockButton: {
+    width: "100%",
   },
   hint: {
     textAlign: "center",
-    marginTop: 4,
+    marginTop: 8,
   },
 });

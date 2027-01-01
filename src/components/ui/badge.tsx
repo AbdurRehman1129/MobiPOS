@@ -1,16 +1,35 @@
 import { StyleSheet, Text, View, type ViewProps } from "react-native";
 
+import { useTheme } from "@/hooks/use-theme";
+
 export type BadgeProps = ViewProps & {
   variant?: "default" | "success" | "warning" | "error" | "brand";
 };
 
 export function Badge({ variant = "default", style, children, ...otherProps }: BadgeProps) {
+  const theme = useTheme();
+
   const configs: Record<string, { backgroundColor: string; color: string }> = {
-    default: { backgroundColor: "#F1F5F9", color: "#475569" },
-    success: { backgroundColor: "#ECFDF5", color: "#059669" },
-    warning: { backgroundColor: "#FFFBEB", color: "#B45309" },
-    error: { backgroundColor: "#FEF2F2", color: "#DC2626" },
-    brand: { backgroundColor: "#E0F2F1", color: "#0B5F56" },
+    default: {
+      backgroundColor: theme.colors.surfaceElevated,
+      color: theme.colors.textSecondary,
+    },
+    success: {
+      backgroundColor: theme.colors.successLight,
+      color: theme.colors.success,
+    },
+    warning: {
+      backgroundColor: theme.colors.warningLight,
+      color: theme.colors.warning,
+    },
+    error: {
+      backgroundColor: theme.colors.errorLight,
+      color: theme.colors.error,
+    },
+    brand: {
+      backgroundColor: theme.colors.brandSurface,
+      color: theme.colors.brandText,
+    },
   };
 
   const config = configs[variant];
