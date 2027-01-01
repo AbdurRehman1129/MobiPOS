@@ -16,9 +16,11 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
+import { useRouter } from "expo-router";
 
 export default function MoreScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const { logout } = useAuth();
 
   const handleLogout = useCallback(() => {
@@ -28,7 +30,33 @@ export default function MoreScreen() {
 
   const handleShopSettings = useCallback(() => {
     hapticsLight();
-  }, []);
+    router.push("/shop-setup");
+  }, [router]);
+
+  const handleCustomers = useCallback(() => {
+    hapticsLight();
+    router.push("/customers");
+  }, [router]);
+
+  const handleSuppliers = useCallback(() => {
+    hapticsLight();
+    router.push("/suppliers");
+  }, [router]);
+
+  const handlePurchases = useCallback(() => {
+    hapticsLight();
+    router.push("/purchases");
+  }, [router]);
+
+  const handleExpenses = useCallback(() => {
+    hapticsLight();
+    router.push("/expenses");
+  }, [router]);
+
+  const handleReports = useCallback(() => {
+    hapticsLight();
+    router.push("/reports");
+  }, [router]);
 
   const handleBackup = useCallback(() => {
     hapticsLight();
@@ -60,6 +88,93 @@ export default function MoreScreen() {
             </ThemedText>
           </ThemedView>
           <AnimatedButton variant="ghost" size="sm" onPress={handleShopSettings} haptic={false}>
+            Open
+          </AnimatedButton>
+        </ThemedView>
+      </PremiumCard>
+
+      {/* Customers & Suppliers */}
+      <SectionHeader title="Khata & Suppliers" />
+      <PremiumCard bordered padding="md" style={styles.card}>
+        <ThemedView style={styles.settingRow}>
+          <ThemedText variant="body" style={styles.settingIcon}>👥</ThemedText>
+          <ThemedView style={styles.settingBody} flex={1}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+              Customers
+            </ThemedText>
+            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+              Khata / Udhaar ledger and balances
+            </ThemedText>
+          </ThemedView>
+          <AnimatedButton variant="ghost" size="sm" onPress={handleCustomers} haptic={false}>
+            Open
+          </AnimatedButton>
+        </ThemedView>
+        <ThemedView style={styles.divider} />
+        <ThemedView style={styles.settingRow}>
+          <ThemedText variant="body" style={styles.settingIcon}>🚚</ThemedText>
+          <ThemedView style={styles.settingBody} flex={1}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+              Suppliers
+            </ThemedText>
+            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+              Inventory vendors and purchase parties
+            </ThemedText>
+          </ThemedView>
+          <AnimatedButton variant="ghost" size="sm" onPress={handleSuppliers} haptic={false}>
+            Open
+          </AnimatedButton>
+        </ThemedView>
+      </PremiumCard>
+
+      {/* Purchases & Expenses */}
+      <SectionHeader title="Purchases & Expenses" />
+      <PremiumCard bordered padding="md" style={styles.card}>
+        <ThemedView style={styles.settingRow}>
+          <ThemedText variant="body" style={styles.settingIcon}>📥</ThemedText>
+          <ThemedView style={styles.settingBody} flex={1}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+              Purchases
+            </ThemedText>
+            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+              Stock in from suppliers
+            </ThemedText>
+          </ThemedView>
+          <AnimatedButton variant="ghost" size="sm" onPress={handlePurchases} haptic={false}>
+            Open
+          </AnimatedButton>
+        </ThemedView>
+        <ThemedView style={styles.divider} />
+        <ThemedView style={styles.settingRow}>
+          <ThemedText variant="body" style={styles.settingIcon}>💸</ThemedText>
+          <ThemedView style={styles.settingBody} flex={1}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+              Expenses
+            </ThemedText>
+            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+              Rent, electricity, salaries, transport, repairs
+            </ThemedText>
+          </ThemedView>
+          <AnimatedButton variant="ghost" size="sm" onPress={handleExpenses} haptic={false}>
+            Open
+          </AnimatedButton>
+        </ThemedView>
+      </PremiumCard>
+
+      {/* Reports */}
+      <SectionHeader title="Reports" />
+      <PremiumCard bordered padding="md" style={styles.card}>
+        <ThemedView style={styles.settingRow}>
+          <ThemedText variant="body" style={styles.settingIcon}>📊</ThemedText>
+          <ThemedView style={styles.settingBody} flex={1}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+              Financial Reports
+            </ThemedText>
+            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+              Sales, purchases, profit, and low stock
+            </ThemedText>
+          </ThemedView>
+          <AnimatedButton variant="ghost" size="sm" onPress={handleReports} haptic={false}>
             Open
           </AnimatedButton>
         </ThemedView>

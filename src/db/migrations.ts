@@ -8,7 +8,7 @@ import * as SQLite from "expo-sqlite";
 import * as Crypto from 'expo-crypto';
 import { hashPin } from "@/lib/pin";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const MIGRATIONS: Record<number, string[]> = {
   1: [
@@ -215,6 +215,79 @@ export const MIGRATIONS: Record<number, string[]> = {
     );
     `,
     `CREATE INDEX IF NOT EXISTS idx_payments_sale ON payments(sale_id);`,
+  ],
+
+  // Phase 5: customers ledger, suppliers, purchases, expenses
+  4: [
+    // Suppliers — parties we buy inventory from
+    `
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      phone TEXT,
+      address TEXT,
+      contact_person TEXT,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    `,
+    `CREATE INDEX IF NOT EXISTS idx_suppliers_name ON suppliers(name);`,
+    `CREATE INDEX IF NOT EXISTS idx_suppliers_phone ON suppliers(phone);`,
+    `CREATE INDEX IF NOT EXISTS idx_suppliers_archived ON suppliers(is_archived);`,
+    // Purchases — stock in from suppliers
+    `
+    CREATE TABLE IF NOT EXISTS purchases (
+      id TEXT PRIMARY KEY NOT NULL,
+      reference_number TEXT NOT NULL UNIQUE,
+      supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+      user_id TEXT NOT NULL REFERENCES users(id),
+      subtotal INTEGER NOT NULL DEFAULT 0,
+      discount INTEGER NOT NULL DEFAULT 0,
+      total INTEGER NOT NULL DEFAULT 0,
+      amount_paid INTEGER NOT NULL DEFAULT 0,
+      amount_due INTEGER NOT NULL DEFAULT 0,
+      payment_method TEXT NOT NULL,
+      payment_status TEXT NOT NULL CHECK (payment_status IN ('paid','partial','credit')),
+      notes TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    `,
+    `CREATE INDEX IF NOT EXISTS idx_purchases_reference ON purchases(reference_number);`,
+    `CREATE INDEX IF NOT EXISTS idx_purchases_supplier ON purchases(supplier_id);`,
+    `CREATE INDEX IF NOT EXISTS idx_purchases_created_at ON purchases(created_at);`,
+    // Purchase items — line items within a purchase order
+    `
+    CREATE TABLE IF NOT EXISTS purchase_items (
+      id TEXT PRIMARY KEY NOT NULL,
+      purchase_id TEXT NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+      product_id TEXT NOT NULL REFERENCES products(id),
+      serialized_device_id TEXT REFERENCES serialized_devices(id),
+      quantity INTEGER NOT NULL,
+      unit_cost INTEGER NOT NULL,
+      total_cost INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    `,
+    `CREATE INDEX IF NOT EXISTS idx_purchase_items_purchase ON purchase_items(purchase_id);`,
+    `CREATE INDEX IF NOT EXISTS idx_purchase_items_product ON purchase_items(product_id);`,
+    // Expenses — shop operating expenses
+    `
+    CREATE TABLE IF NOT EXISTS expenses (
+      id TEXT PRIMARY KEY NOT NULL,
+      category TEXT NOT NULL,
+      amount INTEGER NOT NULL,
+      description TEXT,
+      expense_date TEXT NOT NULL,
+      receipt_image_uri TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    `,
+    `CREATE INDEX IF NOT EXISTS idx_expenses_category ON expenses(category);`,
+    `CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(expense_date);`,
+    `CREATE INDEX IF NOT EXISTS idx_expenses_created_at ON expenses(created_at);`,
   ],
 };
 

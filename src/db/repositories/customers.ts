@@ -12,6 +12,7 @@ export interface Customer {
   name: string;
   phone: string | null;
   address: string | null;
+  outstandingBalance: number; // minor units, sum of unpaid sale dues
   createdAt: string;
   updatedAt: string;
 }
@@ -22,6 +23,7 @@ export function mapCustomerRow(row: Record<string, unknown>): Customer {
     name: row.name as string,
     phone: (row.phone as string) ?? null,
     address: (row.address as string) ?? null,
+    outstandingBalance: (row.outstanding_balance as number) ?? 0,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -47,36 +49,47 @@ export async function createCustomer(params: {
     id
   );
   if (!row) throw new Error("Failed to create customer");
-  return mapCustomerRow(row);
+  return mapCustomerRow({ ...row, outstanding_balance: 0 });
 }
 
 /** Get a customer by ID. */
 export async function getCustomerById(id: string): Promise<Customer | null> {
   const db = await getDatabase();
   const row = await db.getFirstAsync<Record<string, unknown>>(
-    `SELECT * FROM customers WHERE id = ?`,
+    `SELECT c.*, COALESCE(SUM(s.amount_due), 0) AS outstanding_balance
+     FROM customers c
+     LEFT JOIN sales s ON s.customer_id = c.id AND s.payment_status != 'paid'
+     WHERE c.id = ?
+     GROUP BY c.id`,
     id
   );
   return row ? mapCustomerRow(row) : null;
 }
 
-/** List all customers, newest first. */
+/** List all customers, newest first, with outstanding balance. */
 export async function listCustomers(): Promise<Customer[]> {
   const db = await getDatabase();
   const rows = await db.getAllAsync<Record<string, unknown>>(
-    `SELECT * FROM customers ORDER BY name ASC`
+    `SELECT c.*, COALESCE(SUM(s.amount_due), 0) AS outstanding_balance
+     FROM customers c
+     LEFT JOIN sales s ON s.customer_id = c.id AND s.payment_status != 'paid'
+     GROUP BY c.id
+     ORDER BY c.name ASC`
   );
   return rows.map(mapCustomerRow);
 }
 
-/** Search customers by name or phone. */
+/** Search customers by name or phone, with outstanding balance. */
 export async function searchCustomers(query: string): Promise<Customer[]> {
   const db = await getDatabase();
   const like = `%${query}%`;
   const rows = await db.getAllAsync<Record<string, unknown>>(
-    `SELECT * FROM customers
-     WHERE name LIKE ? OR phone LIKE ?
-     ORDER BY name ASC
+    `SELECT c.*, COALESCE(SUM(s.amount_due), 0) AS outstanding_balance
+     FROM customers c
+     LEFT JOIN sales s ON s.customer_id = c.id AND s.payment_status != 'paid'
+     WHERE c.name LIKE ? OR c.phone LIKE ?
+     GROUP BY c.id
+     ORDER BY c.name ASC
      LIMIT 50`,
     like, like
   );

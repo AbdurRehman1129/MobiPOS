@@ -46,6 +46,34 @@ export {
   type Customer,
 } from "@/db/repositories/customers";
 export {
+  createSupplier,
+  getSupplierById,
+  listSuppliers,
+  searchSuppliers,
+  updateSupplier,
+  setSupplierArchived,
+  type Supplier,
+} from "@/db/repositories/suppliers";
+export {
+  createPurchase,
+  getPurchase,
+  listPurchases,
+  updatePurchasePayment,
+  type Purchase,
+  type PurchaseWithItems,
+  type PurchaseItemInput,
+} from "@/db/repositories/purchases";
+export {
+  createExpense,
+  getExpenseById,
+  listExpenses,
+  totalExpenses,
+  updateExpense,
+  deleteExpense,
+  type Expense,
+  type ExpenseCategory,
+} from "@/db/repositories/expenses";
+export {
   listProducts,
   getProductById,
   searchProducts,
