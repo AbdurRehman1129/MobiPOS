@@ -1,3 +1,4 @@
+import { useStockPrompt } from "@/components/stock-prompt";
 /**
  * Product detail screen — premium.
  * Full product info, serialized device records, stock movement history,
@@ -5,13 +6,7 @@
  * Zustand-agnostic data loading) is unchanged; only the UI is upgraded.
  */
 
-import {
-  Alert,
-  FlatList,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Alert, FlatList, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
@@ -43,6 +38,7 @@ import { BorderRadius, Spacing } from "@/theme/tokens";
 type MovementWithProduct = StockMovement & { productName?: string | null };
 
 export default function ProductDetail() {
+  const { promptStock, stockDialog } = useStockPrompt();
   const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
@@ -53,9 +49,7 @@ export default function ProductDetail() {
 
   const [product, setProduct] = useState<ProductWithCategory | null>(null);
   const [movements, setMovements] = useState<MovementWithProduct[]>([]);
-  const [devices, setDevices] = useState<Awaited<ReturnType<typeof listSerializedDevicesForProduct>>>(
-    []
-  );
+  const [devices, setDevices] = useState<Awaited<ReturnType<typeof listSerializedDevicesForProduct>>>([]);
   const [loading, setLoading] = useState(!!productId);
   const [error, setError] = useState<string | null>(productId ? null : "No product specified");
 
@@ -88,7 +82,11 @@ export default function ProductDetail() {
 
   const handleAdjustStock = async () => {
     if (!product) return;
-    const input = await promptStock("Adjust stock", `Current stock: ${product.stockQuantity}`, String(product.stockQuantity));
+    const input = await promptStock(
+      "Adjust stock",
+      `Current stock: ${product.stockQuantity}`,
+      String(product.stockQuantity),
+    );
     if (input === null) return;
     const qty = Number(input);
     if (!Number.isFinite(qty) || qty < 0 || !Number.isInteger(qty)) {
@@ -119,32 +117,30 @@ export default function ProductDetail() {
 
   const handleDelete = async () => {
     if (!product) return;
-    Alert.alert(
-      "Delete product",
-      "This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteProduct({ userId: user!.id, role: user!.role }, product.id);
-              router.back();
-            } catch (err) {
-              Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");
-            }
-          },
+    Alert.alert("Delete product", "This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteProduct({ userId: user!.id, role: user!.role }, product.id);
+            router.back();
+          } catch (err) {
+            Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   if (loading) {
     return (
       <ThemedView style={styles.container} flex={1} bg="background">
         <ThemedView style={styles.center} px={Spacing.xl}>
-          <ThemedText variant="bodySmall" color="textSecondary">Loading…</ThemedText>
+          <ThemedText variant="bodySmall" color="textSecondary">
+            Loading…
+          </ThemedText>
         </ThemedView>
       </ThemedView>
     );
@@ -153,13 +149,12 @@ export default function ProductDetail() {
     return (
       <ThemedView style={styles.container} flex={1} bg="background">
         <ThemedView style={styles.center} px={Spacing.xl}>
-          {error && <ThemedText variant="caption" color="error">{error}</ThemedText>}
-          <AnimatedButton
-            variant="outline"
-            size="md"
-            onPress={() => router.back()}
-            haptic={false}
-          >
+          {error && (
+            <ThemedText variant="caption" color="error">
+              {error}
+            </ThemedText>
+          )}
+          <AnimatedButton variant="outline" size="md" onPress={() => router.back()} haptic={false}>
             Back
           </AnimatedButton>
         </ThemedView>
@@ -172,7 +167,11 @@ export default function ProductDetail() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
         <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
           <ThemedView style={styles.headerRow}>
@@ -201,28 +200,40 @@ export default function ProductDetail() {
         </ThemedView>
 
         {/* Product info card */}
-        <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
+        <PremiumCard
+          bordered
+          padding="md"
+          style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}
+        >
           <ThemedView style={styles.row2}>
             <ThemedView style={styles.stat}>
-              <ThemedText variant="caption" color="textSecondary">Selling price</ThemedText>
+              <ThemedText variant="caption" color="textSecondary">
+                Selling price
+              </ThemedText>
               <ThemedText variant="body" weight="semibold" color="text">
                 {product.sellingPrice != null ? formatMoney(product.sellingPrice) : "—"}
               </ThemedText>
             </ThemedView>
             <ThemedView style={styles.stat}>
-              <ThemedText variant="caption" color="textSecondary">Buying price</ThemedText>
+              <ThemedText variant="caption" color="textSecondary">
+                Buying price
+              </ThemedText>
               <ThemedText variant="body" weight="semibold" color="text">
                 {product.buyingPrice != null ? formatMoney(product.buyingPrice) : "—"}
               </ThemedText>
             </ThemedView>
             <ThemedView style={styles.stat}>
-              <ThemedText variant="caption" color="textSecondary">Stock</ThemedText>
+              <ThemedText variant="caption" color="textSecondary">
+                Stock
+              </ThemedText>
               <ThemedText variant="body" weight="semibold" color="text">
                 {product.stockQuantity}
               </ThemedText>
             </ThemedView>
             <ThemedView style={styles.stat}>
-              <ThemedText variant="caption" color="textSecondary">Alert at</ThemedText>
+              <ThemedText variant="caption" color="textSecondary">
+                Alert at
+              </ThemedText>
               <ThemedText variant="body" weight="semibold" color="text">
                 {product.minStockAlert}
               </ThemedText>
@@ -232,7 +243,9 @@ export default function ProductDetail() {
             <ThemedView style={styles.row2} mt={Spacing.md}>
               {product.sku && (
                 <ThemedView style={styles.stat}>
-                  <ThemedText variant="caption" color="textSecondary">SKU</ThemedText>
+                  <ThemedText variant="caption" color="textSecondary">
+                    SKU
+                  </ThemedText>
                   <ThemedText variant="body" weight="semibold" color="text">
                     {product.sku}
                   </ThemedText>
@@ -240,7 +253,9 @@ export default function ProductDetail() {
               )}
               {product.barcode && (
                 <ThemedView style={styles.stat}>
-                  <ThemedText variant="caption" color="textSecondary">Barcode</ThemedText>
+                  <ThemedText variant="caption" color="textSecondary">
+                    Barcode
+                  </ThemedText>
                   <ThemedText variant="body" weight="semibold" color="text">
                     {product.barcode}
                   </ThemedText>
@@ -250,7 +265,10 @@ export default function ProductDetail() {
           ) : null}
           {product.description && (
             <ThemedView
-              style={[styles.note, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }]}
+              style={[
+                styles.note,
+                { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated },
+              ]}
               mt={Spacing.md}
             >
               <ThemedText variant="caption" color="textSecondary" style={styles.noteLabel}>
@@ -265,7 +283,9 @@ export default function ProductDetail() {
             <ThemedView style={styles.row2} mt={Spacing.md}>
               {product.supplier && (
                 <ThemedView style={styles.stat}>
-                  <ThemedText variant="caption" color="textSecondary">Supplier</ThemedText>
+                  <ThemedText variant="caption" color="textSecondary">
+                    Supplier
+                  </ThemedText>
                   <ThemedText variant="body" weight="semibold" color="text">
                     {product.supplier}
                   </ThemedText>
@@ -273,7 +293,9 @@ export default function ProductDetail() {
               )}
               {product.warranty && (
                 <ThemedView style={styles.stat}>
-                  <ThemedText variant="caption" color="textSecondary">Warranty</ThemedText>
+                  <ThemedText variant="caption" color="textSecondary">
+                    Warranty
+                  </ThemedText>
                   <ThemedText variant="body" weight="semibold" color="text">
                     {product.warranty}
                   </ThemedText>
@@ -281,7 +303,9 @@ export default function ProductDetail() {
               )}
               {product.purchaseDate && (
                 <ThemedView style={styles.stat}>
-                  <ThemedText variant="caption" color="textSecondary">Purchase date</ThemedText>
+                  <ThemedText variant="caption" color="textSecondary">
+                    Purchase date
+                  </ThemedText>
                   <ThemedText variant="body" weight="semibold" color="text">
                     {product.purchaseDate}
                   </ThemedText>
@@ -294,10 +318,7 @@ export default function ProductDetail() {
         {/* Serialized devices */}
         {product.isSerialized && (
           <ThemedView style={styles.section} mx={Spacing.xl} mb={Spacing.lg}>
-            <SectionHeader
-              title="Device records"
-              subtitle={`${devices.length} registered`}
-            />
+            <SectionHeader title="Device records" subtitle={`${devices.length} registered`} />
             {devices.length === 0 ? (
               <EmptyState
                 icon="mobile"
@@ -307,6 +328,7 @@ export default function ProductDetail() {
               />
             ) : (
               <FlatList
+                scrollEnabled={false}
                 data={devices}
                 renderItem={({ item }) => (
                   <PremiumCard bordered padding="md" style={styles.deviceCard}>
@@ -316,7 +338,8 @@ export default function ProductDetail() {
                           {item.serialNumber || item.imei1 || "Untitled device"}
                         </ThemedText>
                         <ThemedText variant="caption" color="textSecondary" style={styles.deviceMeta}>
-                          {item.imei1 && `IMEI 1: ${item.imei1}`}{item.imei2 && ` • IMEI 2: ${item.imei2}`}
+                          {item.imei1 && `IMEI 1: ${item.imei1}`}
+                          {item.imei2 && ` • IMEI 2: ${item.imei2}`}
                         </ThemedText>
                       </View>
                       <Badge variant="default">{item.stockStatus}</Badge>
@@ -333,10 +356,7 @@ export default function ProductDetail() {
 
         {/* Stock movements */}
         <ThemedView style={styles.section} mx={Spacing.xl} mb={Spacing.xxxl}>
-          <SectionHeader
-            title="Stock movements"
-            subtitle={`${movements.length} recorded`}
-          />
+          <SectionHeader title="Stock movements" subtitle={`${movements.length} recorded`} />
           {movements.length === 0 ? (
             <EmptyState
               icon="info"
@@ -346,18 +366,23 @@ export default function ProductDetail() {
             />
           ) : (
             <FlatList
+              scrollEnabled={false}
               data={movements}
               renderItem={({ item }) => (
                 <View style={[styles.movementRow, { borderBottomColor: theme.colors.surfaceElevated }]}>
                   <ThemedView style={styles.movementContent}>
                     <ThemedView style={styles.movementInfo}>
-                      <ThemedText variant="bodySmall" weight="semibold" color="text" style={styles.movementType}>
+                      <ThemedText
+                        variant="bodySmall"
+                        weight="semibold"
+                        color="text"
+                        style={styles.movementType}
+                      >
                         {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                       </ThemedText>
                       <ThemedText variant="caption" color="textSecondary" style={styles.movementMeta}>
-                        {item.quantity} × {item.unitCost != null ? formatMoney(item.unitCost) : "—"}{item.notes
-                          ? ` • ${item.notes}`
-                          : ""}
+                        {item.quantity} × {item.unitCost != null ? formatMoney(item.unitCost) : "—"}
+                        {item.notes ? ` • ${item.notes}` : ""}
                       </ThemedText>
                     </ThemedView>
                     <ThemedView style={styles.movementStock}>
@@ -404,12 +429,7 @@ export default function ProductDetail() {
           >
             {product.isArchived ? "Restore" : "Archive"}
           </AnimatedButton>
-          <AnimatedButton
-            variant="ghost"
-            size="md"
-            onPress={handleAdjustStock}
-            haptic
-          >
+          <AnimatedButton variant="ghost" size="md" onPress={handleAdjustStock} haptic>
             Adjust Stock
           </AnimatedButton>
         </ThemedView>
@@ -425,19 +445,9 @@ export default function ProductDetail() {
           </AnimatedButton>
         ) : null}
       </ThemedView>
+      {stockDialog}
     </ThemedView>
   );
-}
-
-function promptStock(title: string, message: string, defaultValue: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    Alert.prompt(title, message, [
-      { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
-      { text: "OK", style: "default", onPress: (text) => resolve(text ?? null) },
-    ],
-    "plain-text",
-    defaultValue);
-  });
 }
 
 const styles = StyleSheet.create({
@@ -450,7 +460,7 @@ const styles = StyleSheet.create({
   meta: {},
   tags: { flexDirection: "row", gap: Spacing.sm },
   card: { borderRadius: BorderRadius.lg },
-  row2: { flexDirection: "row", gap: Spacing.sm },
+  row2: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   stat: { flex: 1 },
   note: {
     borderWidth: 1,
@@ -482,7 +492,7 @@ const styles = StyleSheet.create({
   movementStock: { minWidth: 70, textAlign: "right" },
   movementDate: { marginLeft: Spacing.sm },
   actionsBar: {},
-  actionsRow: { flexDirection: "row", gap: Spacing.sm },
+  actionsRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   deleteButton: { alignSelf: "center", marginTop: Spacing.sm },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
 });

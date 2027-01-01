@@ -40,29 +40,29 @@ export function Input({
   ];
 
   return (
-    <View style={[{ gap: Spacing.xs }, containerStyle]}>
+    <View style={[{ gap: Spacing.xs, minWidth: 0, maxWidth: "100%" }, containerStyle]}>
       {label && (
         <ThemedText variant="label" color={theme.colors.textSecondary} style={inputStyles.label}>
           {label}
         </ThemedText>
       )}
       <View style={wrapperStyle}>
-        {icon && iconPosition !== "right" && (
-          <View style={inputStyles.iconWrapper}>{icon}</View>
-        )}
+        {icon && iconPosition !== "right" && <View style={inputStyles.iconWrapper}>{icon}</View>}
         <TextInput
           accessibilityLabel={label}
           style={[
             inputStyles.input,
             { color: theme.colors.text },
-            icon ? (iconPosition === "right" ? inputStyles.inputWithRightIcon : inputStyles.inputWithIcon) : undefined,
+            icon
+              ? iconPosition === "right"
+                ? inputStyles.inputWithRightIcon
+                : inputStyles.inputWithIcon
+              : undefined,
           ]}
           placeholderTextColor={theme.colors.textSecondary}
           {...(props as TextInputProps)}
         />
-        {icon && iconPosition === "right" && (
-          <View style={inputStyles.iconWrapperRight}>{icon}</View>
-        )}
+        {icon && iconPosition === "right" && <View style={inputStyles.iconWrapperRight}>{icon}</View>}
       </View>
       {hasError && (
         <ThemedText variant="caption" color={theme.colors.error} style={inputStyles.errorText}>
@@ -81,7 +81,9 @@ const inputStyles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: 48,
+    minHeight: 48,
+    minWidth: 0,
+    fontSize: 16,
   },
   inputWithIcon: { paddingLeft: Spacing.sm },
   inputWithRightIcon: { paddingRight: Spacing.sm },

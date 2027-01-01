@@ -19,11 +19,7 @@ export interface CategoryChipProps extends ViewProps {
 export function CategoryChip({ label, active, onPress, disabled, style, ...otherProps }: CategoryChipProps) {
   const theme = useTheme();
 
-  const borderColor = active
-    ? theme.colors.brand
-    : disabled
-      ? theme.colors.borderLight
-      : theme.colors.border;
+  const borderColor = active ? theme.colors.brand : disabled ? theme.colors.borderLight : theme.colors.border;
   const backgroundColor = active
     ? theme.colors.brandSurface
     : disabled
@@ -39,7 +35,7 @@ export function CategoryChip({ label, active, onPress, disabled, style, ...other
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      hitSlop={8}
+      hitSlop={2}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active, disabled }}
@@ -63,6 +59,7 @@ export function CategoryChip({ label, active, onPress, disabled, style, ...other
 
 const chipStyles = StyleSheet.create({
   container: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: Spacing.md,

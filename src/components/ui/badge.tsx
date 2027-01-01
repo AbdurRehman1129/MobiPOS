@@ -41,7 +41,7 @@ export function Badge({ variant = "default", style, children, ...otherProps }: B
   const config = configs[variant];
 
   return (
-    <View style={[badgeStyles.container, config, style]} {...otherProps}>
+    <View style={[badgeStyles.container, { backgroundColor: config.backgroundColor }, style]} {...otherProps}>
       <ThemedText variant="label" weight="medium" color={config.color} style={badgeStyles.text}>
         {children}
       </ThemedText>
@@ -51,6 +51,8 @@ export function Badge({ variant = "default", style, children, ...otherProps }: B
 
 const badgeStyles = StyleSheet.create({
   container: {
+    maxWidth: "100%",
+    flexShrink: 1,
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,

@@ -30,12 +30,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
 import { formatMoney, toMinorUnits } from "@/types";
-import {
-  createSale,
-  listSerializedDevicesForProduct,
-  searchProducts,
-  type ProductWithCategory,
-} from "@/db";
+import { createSale, listSerializedDevicesForProduct, searchProducts, type ProductWithCategory } from "@/db";
 import { BorderRadius, Spacing, Typography } from "@/theme/tokens";
 
 type PaymentMethod = "cash" | "easypaisa" | "jazzcash" | "bank_transfer" | "card" | "credit";
@@ -85,13 +80,15 @@ export default function SellScreen() {
   // Serialized device selection modal
   const [selectDeviceModal, setSelectDeviceModal] = useState(false);
   const [selectingProduct, setSelectingProduct] = useState<ProductWithCategory | null>(null);
-  const [availableDevices, setAvailableDevices] = useState<Array<{
-    id: string;
-    imei1: string | null;
-    imei2: string | null;
-    serialNumber: string | null;
-    stockStatus: string;
-  }>>([]);
+  const [availableDevices, setAvailableDevices] = useState<
+    Array<{
+      id: string;
+      imei1: string | null;
+      imei2: string | null;
+      serialNumber: string | null;
+      stockStatus: string;
+    }>
+  >([]);
 
   // -------- Derived cart math --------
 
@@ -168,14 +165,10 @@ export default function SellScreen() {
   // -------- Cart --------
 
   const isInCart = (productId: string, serializedDeviceId: string | null) =>
-    cart.some(
-      (item) => item.productId === productId && item.serializedDeviceId === serializedDeviceId
-    );
+    cart.some((item) => item.productId === productId && item.serializedDeviceId === serializedDeviceId);
 
   const findCartIndex = (productId: string, serializedDeviceId: string | null) =>
-    cart.findIndex(
-      (item) => item.productId === productId && item.serializedDeviceId === serializedDeviceId
-    );
+    cart.findIndex((item) => item.productId === productId && item.serializedDeviceId === serializedDeviceId);
 
   const addToCart = async (product: ProductWithCategory) => {
     setError(null);
@@ -321,6 +314,7 @@ export default function SellScreen() {
   return (
     <>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -394,24 +388,21 @@ export default function SellScreen() {
               <Skeleton width={120} height={Spacing.lg} borderRadius={BorderRadius.sm} />
             </ThemedView>
           ) : products.length === 0 && !searchLoading && query.trim() === "" ? (
-            <EmptyState
-              title="No products yet"
-              subtitle="Add products in Inventory first."
-            />
+            <EmptyState title="No products yet" subtitle="Add products in Inventory first." />
           ) : products.length === 0 ? (
-            <EmptyState
-              title="No matching products"
-              subtitle="Try a different name, SKU, or barcode."
-            />
+            <EmptyState title="No matching products" subtitle="Try a different name, SKU, or barcode." />
           ) : (
             <FlatList
+              scrollEnabled={false}
               data={products}
               renderItem={({ item }) => {
                 const inCart = cart.some((c) => c.productId === item.id && !c.serializedDeviceId);
-                const cartQty = cart.find((c) => c.productId === item.id && !c.serializedDeviceId)
-                  ?.quantity || 0;
+                const cartQty =
+                  cart.find((c) => c.productId === item.id && !c.serializedDeviceId)?.quantity || 0;
                 const isSerialized = item.isSerialized;
-                const serializedInCart = cart.filter((c) => c.productId === item.id && c.serializedDeviceId).length;
+                const serializedInCart = cart.filter(
+                  (c) => c.productId === item.id && c.serializedDeviceId,
+                ).length;
                 const outOfStock = item.stockQuantity <= 0;
                 const disabled = outOfStock || (isSerialized && serializedInCart >= item.stockQuantity);
                 const iconName = productIconName(item.categoryName);
@@ -419,32 +410,47 @@ export default function SellScreen() {
                 return (
                   <PremiumCard bordered padding="md" style={styles.productCard} key={item.id}>
                     <ThemedView style={styles.productRow}>
-                      <ThemedView style={[styles.thumb, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}>
-                        {iconName ? (
-                          <Icon name={iconName} size={26} color={theme.colors.textMuted} />
-                        ) : null}
+                      <ThemedView
+                        style={[
+                          styles.thumb,
+                          { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+                        ]}
+                      >
+                        {iconName ? <Icon name={iconName} size={26} color={theme.colors.textMuted} /> : null}
                       </ThemedView>
                       <ThemedView style={styles.productInfo} flex={1}>
-                        <ThemedText variant="body" weight="bold" color="text" style={styles.productName} numberOfLines={1}>
+                        <ThemedText
+                          variant="body"
+                          weight="bold"
+                          color="text"
+                          style={styles.productName}
+                          numberOfLines={1}
+                        >
                           {item.name}
                         </ThemedText>
                         {item.brand || item.model ? (
-                          <ThemedText variant="caption" color="textSecondary" style={styles.productMeta} numberOfLines={1}>
+                          <ThemedText
+                            variant="caption"
+                            color="textSecondary"
+                            style={styles.productMeta}
+                            numberOfLines={1}
+                          >
                             {[item.brand, item.model].filter(Boolean).join(" • ")}
                           </ThemedText>
                         ) : null}
                         <ThemedView style={styles.productMetaRow}>
-                          <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.productPrice, Typography.moneySmall]}>
+                          <ThemedText
+                            variant="bodySmall"
+                            weight="bold"
+                            color="text"
+                            style={[styles.productPrice, Typography.moneySmall]}
+                          >
                             {formatMoney(item.sellingPrice)}
                           </ThemedText>
                           <ThemedText variant="caption" color="textSecondary" style={styles.productStock}>
                             {outOfStock ? "Out of stock" : `Stock: ${item.stockQuantity}`}
                           </ThemedText>
-                          {isSerialized && (
-                            <Badge variant="brand">
-                              Serialized
-                            </Badge>
-                          )}
+                          {isSerialized && <Badge variant="brand">Serialized</Badge>}
                         </ThemedView>
                         {cartQty > 0 && (
                           <ThemedText variant="caption" color="brand" style={styles.inCartText}>
@@ -483,10 +489,7 @@ export default function SellScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
               ListEmptyComponent={
-                <EmptyState
-                  title="No matching products"
-                  subtitle="Try a different name, SKU, or barcode."
-                />
+                <EmptyState title="No matching products" subtitle="Try a different name, SKU, or barcode." />
               }
             />
           )}
@@ -501,16 +504,28 @@ export default function SellScreen() {
               onActionPress={clearCart}
             />
             <FlatList
+              scrollEnabled={false}
               data={cart}
               renderItem={({ item, index }) => {
                 const lineTotal = item.product.sellingPrice * item.quantity;
                 const isSerialized = item.product.isSerialized;
                 const maxQty = item.product.stockQuantity + item.quantity;
                 return (
-                  <PremiumCard bordered padding="md" style={styles.cartItem} key={`${item.productId}-${item.serializedDeviceId ?? "none"}`}>
+                  <PremiumCard
+                    bordered
+                    padding="md"
+                    style={styles.cartItem}
+                    key={`${item.productId}-${item.serializedDeviceId ?? "none"}`}
+                  >
                     <ThemedView style={styles.cartItemRow}>
-                      <ThemedView style={styles.cartItemInfo} flex={1}>
-                        <ThemedText variant="body" weight="bold" color="text" style={styles.cartItemName} numberOfLines={1}>
+                      <ThemedView style={styles.cartItemInfo}>
+                        <ThemedText
+                          variant="body"
+                          weight="bold"
+                          color="text"
+                          style={styles.cartItemName}
+                          numberOfLines={1}
+                        >
                           {item.product.name}
                         </ThemedText>
                         {isSerialized && item.serializedDeviceId ? (
@@ -543,7 +558,12 @@ export default function SellScreen() {
                             +
                           </AnimatedButton>
                         </ThemedView>
-                        <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.cartItemLineTotal, Typography.moneySmall]}>
+                        <ThemedText
+                          variant="bodySmall"
+                          weight="bold"
+                          color="text"
+                          style={[styles.cartItemLineTotal, Typography.moneySmall]}
+                        >
                           {formatMoney(lineTotal)}
                         </ThemedText>
                         <Pressable
@@ -553,7 +573,9 @@ export default function SellScreen() {
                           accessibilityLabel="Remove"
                           style={styles.removeButton}
                         >
-                          <ThemedText variant="caption" color="error">Remove</ThemedText>
+                          <ThemedText variant="caption" color="error">
+                            Remove
+                          </ThemedText>
                         </Pressable>
                       </ThemedView>
                     </ThemedView>
@@ -566,18 +588,33 @@ export default function SellScreen() {
             />
             <ThemedView style={styles.cartTotals} mt={Spacing.md} mb={Spacing.sm}>
               <ThemedView style={styles.totalsRow}>
-                <ThemedText variant="body" color="textSecondary">Subtotal</ThemedText>
-                <ThemedText variant="body" weight="semibold" color="text">{formatMoney(subtotal)}</ThemedText>
+                <ThemedText variant="body" color="textSecondary">
+                  Subtotal
+                </ThemedText>
+                <ThemedText variant="body" weight="semibold" color="text">
+                  {formatMoney(subtotal)}
+                </ThemedText>
               </ThemedView>
               <ThemedView style={styles.totalsRow}>
-                <ThemedText variant="body" color="textSecondary">Discount</ThemedText>
+                <ThemedText variant="body" color="textSecondary">
+                  Discount
+                </ThemedText>
                 <ThemedText variant="body" weight="semibold" color="text">
                   -{formatMoney(Math.max(0, discount))}
                 </ThemedText>
               </ThemedView>
-              <ThemedView style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.border }]}>
-                <ThemedText variant="body" weight="bold" color="text">Total</ThemedText>
-                <ThemedText variant="bodySmall" weight="bold" color="brand" style={[styles.totalsTotalValue, Typography.moneySmall]}>
+              <ThemedView
+                style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.border }]}
+              >
+                <ThemedText variant="body" weight="bold" color="text">
+                  Total
+                </ThemedText>
+                <ThemedText
+                  variant="bodySmall"
+                  weight="bold"
+                  color="brand"
+                  style={[styles.totalsTotalValue, Typography.moneySmall]}
+                >
                   {formatMoney(total)}
                 </ThemedText>
               </ThemedView>
@@ -648,7 +685,7 @@ export default function SellScreen() {
                 value={amountPaidText}
                 onChangeText={setAmountPaidText}
                 keyboardType="numeric"
-                style={styles.flexInput}
+                containerStyle={styles.flexInput}
                 error={amountPaid > total ? "Exceeds total" : undefined}
               />
               <Input
@@ -656,14 +693,21 @@ export default function SellScreen() {
                 placeholder="e.g. Easypaisa ref"
                 value={notes}
                 onChangeText={setNotes}
-                style={styles.flexInput}
+                containerStyle={styles.flexInput}
               />
             </ThemedView>
           )}
 
           <ThemedView style={styles.totalsRow} mt={Spacing.md}>
-            <ThemedText variant="body" color="textSecondary">Amount due</ThemedText>
-            <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.amountDueText, Typography.moneySmall]}>
+            <ThemedText variant="body" color="textSecondary">
+              Amount due
+            </ThemedText>
+            <ThemedText
+              variant="bodySmall"
+              weight="bold"
+              color="text"
+              style={[styles.amountDueText, Typography.moneySmall]}
+            >
               {formatMoney(amountDue)}
             </ThemedText>
           </ThemedView>
@@ -682,7 +726,11 @@ export default function SellScreen() {
             Complete Sale
           </AnimatedButton>
           {cart.length === 0 && (
-            <ThemedText variant="caption" color="textSecondary" style={[styles.cartEmptyHint, { marginTop: Spacing.sm }]}>
+            <ThemedText
+              variant="caption"
+              color="textSecondary"
+              style={[styles.cartEmptyHint, { marginTop: Spacing.sm }]}
+            >
               Add products to the cart to enable checkout.
             </ThemedText>
           )}
@@ -690,8 +738,15 @@ export default function SellScreen() {
       </ScrollView>
 
       {/* Serialized device selection modal */}
-      <Modal visible={selectDeviceModal} transparent={true} onRequestClose={() => setSelectDeviceModal(false)}>
-        <Pressable style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]} onPress={() => setSelectDeviceModal(false)} />
+      <Modal
+        visible={selectDeviceModal}
+        transparent={true}
+        onRequestClose={() => setSelectDeviceModal(false)}
+      >
+        <Pressable
+          style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}
+          onPress={() => setSelectDeviceModal(false)}
+        />
         <ThemedView style={[styles.modalPaper, { backgroundColor: theme.colors.surface }]}>
           <ThemedView style={styles.modalHeader}>
             <ThemedText variant="heading" weight="semibold" style={styles.modalTitle}>
@@ -725,33 +780,50 @@ const styles = StyleSheet.create({
   section: {},
   searchContainer: {},
   searchInput: { minHeight: 48 },
-  searchActions: { flexDirection: "row", gap: Spacing.sm },
+  searchActions: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   resultsTitle: { marginBottom: Spacing.sm },
   center: { alignItems: "center", justifyContent: "center" },
   empty: { alignItems: "center", paddingVertical: Spacing.xxl },
   emptyTitle: {},
-  listContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.lg },
+  listContent: { paddingBottom: Spacing.lg },
   productCard: { marginBottom: Spacing.sm },
   productRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
   },
-  thumb: { width: 56, height: 56, borderRadius: BorderRadius.md, alignItems: "center", justifyContent: "center" },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   productInfo: { flex: 1 },
   productName: {},
   productMeta: { marginTop: Spacing.xs },
-  productMetaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: Spacing.xs },
+  productMetaRow: {
+    flexWrap: "wrap",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: Spacing.xs,
+  },
   productPrice: {},
   productStock: {},
   inCartText: { marginTop: Spacing.xs },
   productActions: {},
   cartItem: { marginBottom: Spacing.sm },
-  cartItemRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  cartItemInfo: {},
+  cartItemRow: {
+    flexDirection: "column",
+    gap: Spacing.sm,
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  cartItemInfo: { alignSelf: "stretch" },
   cartItemName: {},
   cartItemMeta: { marginTop: Spacing.xs },
-  cartItemControls: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  cartItemControls: { flexWrap: "wrap", flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   qtyRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   qtyButton: { minWidth: 44, paddingHorizontal: Spacing.sm },
   qtyText: { minWidth: 24, textAlign: "center" },
@@ -762,8 +834,8 @@ const styles = StyleSheet.create({
   totalsTotal: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1 },
   totalsTotalValue: {},
   fullInput: { minHeight: 48 },
-  row2: { flexDirection: "row", gap: Spacing.sm },
-  flexInput: { flex: 1 },
+  row2: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  flexInput: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
   paymentRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   paymentChip: { minWidth: 85 },
   amountDueText: {},
@@ -780,7 +852,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: BorderRadius.xl,
     maxHeight: "75%",
   },
-  modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+  },
   modalTitle: {},
   modalClose: { padding: Spacing.xs },
   modalList: { maxHeight: 300 },

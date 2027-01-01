@@ -7,14 +7,7 @@
 import { useState, useCallback } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import {
-  AnimatedButton,
-  Icon,
-  Input,
-  PremiumCard,
-  ThemedText,
-  ThemedView,
-} from "@/components/ui";
+import { AnimatedButton, Icon, Input, PremiumCard, ThemedText, ThemedView } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
@@ -80,47 +73,27 @@ export default function LoginScreen() {
         >
           {/* Brand lockup */}
           <View style={styles.brandStack}>
-            <ThemedView
-              style={[styles.logoBadge, { backgroundColor: theme.colors.brandSurface }]}
-            >
-              <ThemedText
-                variant="heading"
-                color="brandText"
-                weight="bold"
-                style={styles.logoText}
-              >
+            <ThemedView style={[styles.logoBadge, { backgroundColor: theme.colors.brandSurface }]}>
+              <ThemedText variant="heading" color="brandText" weight="bold" style={styles.logoText}>
                 MobiPOS
               </ThemedText>
             </ThemedView>
-            <ThemedText
-              variant="bodySmall"
-              color="textSecondary"
-              style={styles.tagline}
-            >
+            <ThemedText variant="bodySmall" color="textSecondary" style={styles.tagline}>
               Manage Smart. Sell Better.
             </ThemedText>
           </View>
 
           {/* Login card */}
-          <PremiumCard elevated bordered padding="xl" style={styles.card}>
+          <PremiumCard elevated bordered padding="lg" style={styles.card}>
             <ThemedText variant="heading" color="text" style={styles.heading}>
               Welcome back
             </ThemedText>
-            <ThemedText
-              variant="bodySmall"
-              color="textSecondary"
-              style={styles.subheading}
-            >
-              Enter your credentials to continue.
+            <ThemedText variant="bodySmall" color="textSecondary" style={styles.subheading}>
+              Sign in with your username and PIN.
             </ThemedText>
 
             {error && (
-              <ThemedView
-                style={[
-                  styles.errorBanner,
-                  { backgroundColor: theme.colors.errorLight },
-                ]}
-              >
+              <ThemedView style={[styles.errorBanner, { backgroundColor: theme.colors.errorLight }]}>
                 <Icon name="warning" size={16} color="error" style={styles.errorIcon} />
                 <ThemedText variant="caption" color="error" style={styles.errorText}>
                   {error}
@@ -136,7 +109,6 @@ export default function LoginScreen() {
                 autoCapitalize="none"
                 autoComplete="username"
                 autoCorrect={false}
-                autoFocus
               />
               <Input
                 label="PIN"
@@ -155,11 +127,7 @@ export default function LoginScreen() {
                     accessibilityLabel={pinVisible ? "Hide PIN" : "Show PIN"}
                     style={styles.togglePressable}
                   >
-                    <Icon
-                      name={pinVisible ? "eyeOff" : "eye"}
-                      size={18}
-                      color="textMuted"
-                    />
+                    <Icon name={pinVisible ? "eyeOff" : "eye"} size={23} color="brandText" />
                   </Pressable>
                 }
               />
@@ -185,6 +153,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    overflow: "hidden",
   },
   circle1: {
     position: "absolute",
@@ -228,7 +197,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     textAlign: "center",
-    marginBottom: Spacing.xxxl,
+    marginBottom: Spacing.xs,
   },
   card: {
     width: "100%",
@@ -248,6 +217,10 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xxl,
   },
   togglePressable: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
     padding: Spacing.xs,
   },
   errorBanner: {

@@ -4,13 +4,7 @@
  * only the UI is upgraded to the design charter.
  */
 
-import {
-  Alert,
-  KeyboardAvoidingView,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -18,15 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { randomUUID } from "expo-crypto";
 
-import {
-  AnimatedButton,
-  Card,
-  Icon,
-  Input,
-  SectionHeader,
-  ThemedText,
-  ThemedView,
-} from "@/components/ui";
+import { AnimatedButton, Card, Icon, Input, SectionHeader, ThemedText, ThemedView } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -99,11 +85,14 @@ export default function CategoryForm() {
           description: values.description ?? null,
         });
       } else {
-        await createCategory({ userId: user!.id, role: user!.role }, {
-          id: randomUUID(),
-          name: values.name,
-          description: values.description ?? null,
-        });
+        await createCategory(
+          { userId: user!.id, role: user!.role },
+          {
+            id: randomUUID(),
+            name: values.name,
+            description: values.description ?? null,
+          },
+        );
       }
       await loadCategories();
       router.back();
@@ -116,26 +105,22 @@ export default function CategoryForm() {
 
   const handleDelete = async () => {
     if (!categoryId) return;
-    Alert.alert(
-      "Delete category",
-      "Products in this category will keep their category link.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteCategory({ userId: user!.id, role: user!.role }, categoryId);
-              await loadCategories();
-              router.back();
-            } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to delete category");
-            }
-          },
+    Alert.alert("Delete category", "Products in this category will keep their category link.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteCategory({ userId: user!.id, role: user!.role }, categoryId);
+            await loadCategories();
+            router.back();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to delete category");
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   return (
@@ -160,19 +145,35 @@ export default function CategoryForm() {
           </ThemedText>
         </ThemedView>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Card padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <Card padding="md" style={[styles.card, { marginBottom: Spacing.lg }]}>
+            <ThemedView style={{ gap: Spacing.md }}>
               <Input
                 label="Category name"
                 placeholder="e.g. Mobile Phones"
-                {...form.register("name")}
+                value={String(form.watch("name") ?? "")}
+                onChangeText={(text) =>
+                  form.setValue("name", text, {
+                    shouldDirty: true,
+                    shouldValidate: form.formState.isSubmitted,
+                  })
+                }
                 error={form.formState.errors.name?.message}
               />
               <Input
                 label="Description (optional)"
                 placeholder="e.g. Smartphones and feature phones"
-                {...form.register("description")}
+                value={String(form.watch("description") ?? "")}
+                onChangeText={(text) =>
+                  form.setValue("description", text, {
+                    shouldDirty: true,
+                    shouldValidate: form.formState.isSubmitted,
+                  })
+                }
                 multiline
                 numberOfLines={3}
               />
@@ -223,7 +224,7 @@ export default function CategoryForm() {
                   Delete Category
                 </AnimatedButton>
               ) : null}
-            </form>
+            </ThemedView>
           </Card>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -233,15 +234,15 @@ export default function CategoryForm() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  avoider: {},
+  avoider: { flex: 1 },
   header: {},
   back: { marginBottom: Spacing.sm },
   title: {},
   subtitle: { marginTop: Spacing.xs },
   scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
   card: { borderRadius: BorderRadius.lg },
-  actions: { flexDirection: "row", gap: Spacing.sm },
-  cancelButton: { flex: 1 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  cancelButton: { flexGrow: 1, flexBasis: 96 },
   errorBanner: {
     borderWidth: 1,
     borderRadius: BorderRadius.md,

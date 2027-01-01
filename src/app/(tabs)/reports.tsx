@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 /**
  * Reports screen — financial dashboard.
  * Shows sales, purchases, expenses, profit, and low-stock summary.
@@ -15,13 +16,7 @@ import {
 } from "@/components/ui";
 import { formatMoney } from "@/types";
 import { useRouter } from "expo-router";
-import {
-  listSales,
-  listPurchases,
-  listExpenses,
-  listLowStockProducts,
-  totalExpenses,
-} from "@/db";
+import { listSales, listPurchases, listExpenses, listLowStockProducts, totalExpenses } from "@/db";
 import { useEffect, useState } from "react";
 import { Spacing } from "@/theme/tokens";
 
@@ -57,9 +52,7 @@ export default function ReportsScreen() {
         const cogs = totalPurchases;
         const grossProfit = totalSales - cogs;
 
-        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-          .toISOString()
-          .slice(0, 10);
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
         const recentExpenses = await totalExpenses(thirtyDaysAgo, new Date().toISOString().slice(0, 10));
 
         const netProfit = grossProfit - recentExpenses;
@@ -80,7 +73,9 @@ export default function ReportsScreen() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (loading || !stats) {
@@ -98,65 +93,67 @@ export default function ReportsScreen() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Reports" subtitle="Financial summary" style={styles.header} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ flexGrow: 1, paddingVertical: Spacing.lg }}
+      >
+        <SectionHeader title="Reports" subtitle="Financial summary" style={styles.header} />
 
-      {/* Top stat cards */}
-      <View style={styles.statsRow}>
-        <StatCard
-          label="Total Sales"
-          value={formatMoney(stats.totalSales)}
-          variant="brand"
-          icon="cash"
-        />
-        <StatCard label="Total Purchases" value={formatMoney(stats.totalPurchases)} variant="info" />
-      </View>
-      <View style={styles.statsRow}>
-        <StatCard
-          label="Gross Profit"
-          value={formatMoney(stats.grossProfit)}
-          variant={stats.grossProfit >= 0 ? "success" : "error"}
-        />
-        <StatCard
-          label="Expenses (30d)"
-          value={formatMoney(stats.totalExpenses)}
-          variant="warning"
-          icon="minus"
-        />
-      </View>
-      <View style={styles.statsRow}>
-        <StatCard
-          label="Net Profit"
-          value={formatMoney(stats.netProfit)}
-          variant={stats.netProfit >= 0 ? "success" : "error"}
-        />
-        <StatCard
-          label="Low Stock Items"
-          value={String(stats.lowStockCount)}
-          variant={stats.lowStockCount > 0 ? "warning" : "success"}
-          icon="warning"
-        />
-      </View>
-
-      {/* Quick actions */}
-      <PremiumCard bordered padding="md" style={styles.card}>
-        <SectionHeader title="Actions" style={styles.sectionHeader} />
-        <View style={styles.actionRow}>
-          <AnimatedButton variant="primary" size="lg" onPress={() => router.push("/sales")} haptic>
-            View Sales
-          </AnimatedButton>
+        {/* Top stat cards */}
+        <View style={styles.statsRow}>
+          <StatCard label="Total Sales" value={formatMoney(stats.totalSales)} variant="brand" icon="cash" />
+          <StatCard label="Total Purchases" value={formatMoney(stats.totalPurchases)} variant="info" />
         </View>
-      </PremiumCard>
+        <View style={styles.statsRow}>
+          <StatCard
+            label="Gross Profit"
+            value={formatMoney(stats.grossProfit)}
+            variant={stats.grossProfit >= 0 ? "success" : "error"}
+          />
+          <StatCard
+            label="Expenses (30d)"
+            value={formatMoney(stats.totalExpenses)}
+            variant="warning"
+            icon="minus"
+          />
+        </View>
+        <View style={styles.statsRow}>
+          <StatCard
+            label="Net Profit"
+            value={formatMoney(stats.netProfit)}
+            variant={stats.netProfit >= 0 ? "success" : "error"}
+          />
+          <StatCard
+            label="Low Stock Items"
+            value={String(stats.lowStockCount)}
+            variant={stats.lowStockCount > 0 ? "warning" : "success"}
+            icon="warning"
+          />
+        </View>
 
-      <View style={styles.spacer} />
+        {/* Quick actions */}
+        <PremiumCard bordered padding="md" style={styles.card}>
+          <SectionHeader title="Actions" style={styles.sectionHeader} />
+          <View style={styles.actionRow}>
+            <AnimatedButton variant="primary" size="lg" onPress={() => router.push("/sales")} haptic>
+              View Sales
+            </AnimatedButton>
+          </View>
+        </PremiumCard>
+
+        <View style={styles.spacer} />
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: Spacing.lg },
+  header: { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg },
   statsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.sm,
     marginHorizontal: Spacing.xl,
     marginBottom: Spacing.md,
@@ -165,6 +162,7 @@ const styles = StyleSheet.create({
   sectionHeader: { marginBottom: Spacing.sm },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.sm,
   },
   emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },

@@ -53,11 +53,13 @@ const schema = z.object({
   description: z.string().optional(),
   sellingPrice: z.number().min(0, "Price must be positive"),
   buyingPrice: z.number().min(0).optional().nullable(),
-  stockQuantity: z
-    .preprocess((val) => (val === "" || val == null ? undefined : Number(val)), z.number().int().min(0, "Stock cannot be negative")),
+  stockQuantity: z.preprocess(
+    (val) => (val === "" || val == null ? undefined : Number(val)),
+    z.number().int().min(0, "Stock cannot be negative"),
+  ),
   minStockAlert: z.preprocess(
     (val) => (val === "" || val == null ? undefined : Number(val)),
-    z.number().int().min(0)
+    z.number().int().min(0),
   ),
   isSerialized: z.boolean().default(false),
   supplier: z.string().optional(),
@@ -81,11 +83,7 @@ export default function ProductForm() {
   const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
-  const {
-    categories: storeCategories,
-    loadProducts,
-    loadCategories,
-  } = useInventoryStore();
+  const { categories: storeCategories, loadProducts, loadCategories } = useInventoryStore();
   const isAdmin = user?.role === "admin";
 
   const params = useLocalSearchParams();
@@ -98,6 +96,10 @@ export default function ProductForm() {
   const [error, setError] = useState<string | null>(null);
   const [serializedDevices, setSerializedDevices] = useState<SerializedDeviceType[]>([]);
 
+  const [sellingText, setSellingText] = useState("");
+  const [buyingText, setBuyingText] = useState("");
+  const [stockQuantityText, setStockQuantityText] = useState("0");
+  const [minStockAlertText, setMinStockAlertText] = useState("0");
   const form = useForm<FormValues>({
     resolver: zodResolver(schema) as any,
     defaultValues: {
@@ -136,6 +138,10 @@ export default function ProductForm() {
         return;
       }
       setProduct(p);
+      setMinStockAlertText(String(p.minStockAlert ?? 0));
+      setStockQuantityText(String(p.stockQuantity ?? 0));
+      setSellingText(String(fromMinorUnits(p.sellingPrice)));
+      setBuyingText(p.buyingPrice == null ? "" : String(fromMinorUnits(p.buyingPrice)));
       form.reset({
         categoryId: p.categoryId ?? "",
         name: p.name,
@@ -315,27 +321,23 @@ export default function ProductForm() {
 
   const handleDelete = async () => {
     if (!product) return;
-    Alert.alert(
-      "Delete product",
-      "This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const actor = { userId: user!.id, role: user!.role };
-              await deleteProduct(actor, product.id);
-              await loadProducts();
-              router.back();
-            } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to delete product");
-            }
-          },
+    Alert.alert("Delete product", "This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            const actor = { userId: user!.id, role: user!.role };
+            await deleteProduct(actor, product.id);
+            await loadProducts();
+            router.back();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to delete product");
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   if (loading) {
@@ -351,10 +353,6 @@ export default function ProductForm() {
   }
 
   const categories = storeCategories;
-  const buyingPriceValue = form.getValues("buyingPrice");
-  const buyingPriceText =
-    buyingPriceValue != null ? String(fromMinorUnits(buyingPriceValue)) : "";
-
   return (
     <ThemedView style={styles.container} flex={1}>
       <KeyboardAvoidingView behavior="padding" style={styles.avoider} enabled>
@@ -377,7 +375,11 @@ export default function ProductForm() {
           </ThemedText>
         </ThemedView>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           {error && (
             <ThemedView
               style={[
@@ -393,8 +395,8 @@ export default function ProductForm() {
             </ThemedView>
           )}
 
-          <Card padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+          <Card padding="md" style={[styles.card, { marginBottom: Spacing.lg }]}>
+            <ThemedView style={{ gap: Spacing.md }}>
               {/* Category */}
               <ThemedView style={styles.section}>
                 <SectionHeader title="Category" />
@@ -409,8 +411,7 @@ export default function ProductForm() {
                   ]}
                 >
                   <ThemedText variant="body" color="text" style={styles.categoryLabel}>
-                    {categories.find((c) => c.id === form.getValues("categoryId"))?.name ||
-                      "Select category"}
+                    {categories.find((c) => c.id === form.watch("categoryId"))?.name || "Select category"}
                   </ThemedText>
                 </Pressable>
                 {form.formState.errors.categoryId && (
@@ -426,45 +427,81 @@ export default function ProductForm() {
                 <Input
                   label="Product name"
                   placeholder="e.g. iPhone 14 128GB"
-                  {...form.register("name")}
+                  value={String(form.watch("name") ?? "")}
+                  onChangeText={(text) =>
+                    form.setValue("name", text, {
+                      shouldDirty: true,
+                      shouldValidate: form.formState.isSubmitted,
+                    })
+                  }
                   error={form.formState.errors.name?.message}
                 />
                 <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     label="Brand"
                     placeholder="e.g. Samsung"
-                    {...form.register("brand")}
+                    value={String(form.watch("brand") ?? "")}
+                    onChangeText={(text) =>
+                      form.setValue("brand", text, {
+                        shouldDirty: true,
+                        shouldValidate: form.formState.isSubmitted,
+                      })
+                    }
                     error={form.formState.errors.brand?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                   <Input
                     label="Model"
                     placeholder="e.g. Galaxy S23"
-                    {...form.register("model")}
+                    value={String(form.watch("model") ?? "")}
+                    onChangeText={(text) =>
+                      form.setValue("model", text, {
+                        shouldDirty: true,
+                        shouldValidate: form.formState.isSubmitted,
+                      })
+                    }
                     error={form.formState.errors.model?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                 </ThemedView>
                 <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     label="SKU"
                     placeholder="Stock keeping unit"
-                    {...form.register("sku")}
+                    value={String(form.watch("sku") ?? "")}
+                    onChangeText={(text) =>
+                      form.setValue("sku", text, {
+                        shouldDirty: true,
+                        shouldValidate: form.formState.isSubmitted,
+                      })
+                    }
                     error={form.formState.errors.sku?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                   <Input
                     label="Barcode"
                     placeholder="EAN / ISBN"
-                    {...form.register("barcode")}
+                    value={String(form.watch("barcode") ?? "")}
+                    onChangeText={(text) =>
+                      form.setValue("barcode", text, {
+                        shouldDirty: true,
+                        shouldValidate: form.formState.isSubmitted,
+                      })
+                    }
                     error={form.formState.errors.barcode?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                 </ThemedView>
                 <Input
                   label="Description"
                   placeholder="Optional details"
-                  {...form.register("description")}
+                  value={String(form.watch("description") ?? "")}
+                  onChangeText={(text) =>
+                    form.setValue("description", text, {
+                      shouldDirty: true,
+                      shouldValidate: form.formState.isSubmitted,
+                    })
+                  }
                   multiline
                   numberOfLines={3}
                 />
@@ -477,51 +514,69 @@ export default function ProductForm() {
                   <Input
                     label="Selling price (Rs)"
                     placeholder="0.00"
-                    value={String(fromMinorUnits(form.getValues("sellingPrice")))}
-                    onChangeText={(t) => {
-                      const n = Number(t);
-                      form.setValue("sellingPrice", Number.isFinite(n) ? toMinorUnits(n) : 0);
+                    value={sellingText}
+                    onChangeText={(text) => {
+                      if (!/^\d*(?:\.\d{0,2})?$/.test(text)) return;
+                      setSellingText(text);
+                      form.setValue("sellingPrice", Number(text) || 0);
                     }}
                     keyboardType="numeric"
                     error={form.formState.errors.sellingPrice?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                   <Input
                     label="Buying price (Rs)"
                     placeholder="0.00"
-                    value={buyingPriceText}
-                    onChangeText={(t) => {
-                      const n = Number(t);
-                      form.setValue("buyingPrice", Number.isFinite(n) ? toMinorUnits(n) : null);
+                    value={buyingText}
+                    onChangeText={(text) => {
+                      if (!/^\d*(?:\.\d{0,2})?$/.test(text)) return;
+                      setBuyingText(text);
+                      form.setValue("buyingPrice", text === "" ? null : Number(text) || 0);
                     }}
                     keyboardType="numeric"
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                 </ThemedView>
                 <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
-                    {...form.register("stockQuantity")}
+                    value={stockQuantityText}
+                    onChangeText={(text) => {
+                      if (!/^\d*$/.test(text)) return;
+                      setStockQuantityText(text);
+                      form.setValue("stockQuantity", Number(text), {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                    }}
                     label="Stock quantity"
                     placeholder="0"
                     keyboardType="numeric"
                     error={form.formState.errors.stockQuantity?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                   <Input
-                    {...form.register("minStockAlert")}
+                    value={minStockAlertText}
+                    onChangeText={(text) => {
+                      if (!/^\d*$/.test(text)) return;
+                      setMinStockAlertText(text);
+                      form.setValue("minStockAlert", Number(text), {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                    }}
                     label="Low stock alert at"
                     placeholder="0"
                     keyboardType="numeric"
                     error={form.formState.errors.minStockAlert?.message}
-                    style={styles.flexInput}
+                    containerStyle={styles.flexInput}
                   />
                 </ThemedView>
                 <ThemedView style={[styles.toggleRow, { marginTop: Spacing.md }]}>
                   <Switch
-                    value={form.getValues("isSerialized")}
+                    value={form.watch("isSerialized")}
                     onValueChange={(v) => form.setValue("isSerialized", v)}
                     trackColor={{ false: theme.colors.surfaceHover, true: theme.colors.success }}
-                    thumbColor={((value: boolean) => (value ? theme.colors.success : theme.colors.surface)) as any}
+                    thumbColor={theme.colors.surface}
                   />
                   <ThemedText variant="body" style={styles.toggleLabel}>
                     Serialized phone (track by IMEI / serial)
@@ -530,64 +585,106 @@ export default function ProductForm() {
               </ThemedView>
 
               {/* Serialized device details */}
-              {form.getValues("isSerialized") && (
+              {form.watch("isSerialized") && (
                 <ThemedView style={styles.section}>
                   <SectionHeader title="Phone details" />
                   <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="IMEI 1"
                       placeholder="IMEI"
-                      {...form.register("imei1")}
-                      style={styles.flexInput}
+                      value={String(form.watch("imei1") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("imei1", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                     <Input
                       label="IMEI 2"
                       placeholder="IMEI (dual SIM)"
-                      {...form.register("imei2")}
-                      style={styles.flexInput}
+                      value={String(form.watch("imei2") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("imei2", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                   </ThemedView>
                   <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="Serial number"
                       placeholder="Serial"
-                      {...form.register("serialNumber")}
-                      style={styles.flexInput}
+                      value={String(form.watch("serialNumber") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("serialNumber", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                     <Input
                       label="Storage"
                       placeholder="e.g. 128GB"
-                      {...form.register("storage")}
-                      style={styles.flexInput}
+                      value={String(form.watch("storage") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("storage", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                   </ThemedView>
                   <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="RAM"
                       placeholder="e.g. 8GB"
-                      {...form.register("ram")}
-                      style={styles.flexInput}
+                      value={String(form.watch("ram") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("ram", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                     <Input
                       label="Color"
                       placeholder="e.g. Midnight"
-                      {...form.register("color")}
-                      style={styles.flexInput}
+                      value={String(form.watch("color") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("color", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                   </ThemedView>
                   <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="Condition"
                       placeholder="new"
-                      {...form.register("condition")}
-                      style={styles.flexInput}
+                      value={String(form.watch("condition") ?? "")}
+                      onChangeText={(text) =>
+                        form.setValue("condition", text, {
+                          shouldDirty: true,
+                          shouldValidate: form.formState.isSubmitted,
+                        })
+                      }
+                      containerStyle={styles.flexInput}
                     />
                     <ThemedView style={styles.toggleRow}>
                       <Switch
-                        value={form.getValues("ptaApproved")}
+                        value={form.watch("ptaApproved")}
                         onValueChange={(v) => form.setValue("ptaApproved", v)}
                         trackColor={{ false: theme.colors.surfaceHover, true: theme.colors.success }}
-                        thumbColor={((value: boolean) => (value ? theme.colors.success : theme.colors.surface)) as any}
+                        thumbColor={theme.colors.surface}
                       />
                       <ThemedText variant="body" style={styles.toggleLabel}>
                         PTA approved
@@ -646,7 +743,7 @@ export default function ProductForm() {
                   Delete Product
                 </AnimatedButton>
               ) : null}
-            </form>
+            </ThemedView>
           </Card>
 
           {/* Category picker modal */}
@@ -700,7 +797,7 @@ export default function ProductForm() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  avoider: {},
+  avoider: { flex: 1 },
   center: { alignItems: "center", justifyContent: "center", padding: Spacing.xl },
   header: {},
   back: { marginBottom: Spacing.sm },
@@ -709,8 +806,8 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
   card: { borderRadius: BorderRadius.lg },
   section: { marginBottom: Spacing.md },
-  row2: { flexDirection: "row", gap: Spacing.sm },
-  flexInput: { flex: 1 },
+  row2: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  flexInput: { flexGrow: 1, flexBasis: 140, minWidth: 0 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   toggleLabel: {},
   categoryInput: {
@@ -727,8 +824,8 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
   },
   errorText: {},
-  actions: { flexDirection: "row", gap: Spacing.sm },
-  cancelButton: { flex: 1 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  cancelButton: { flexGrow: 1, flexBasis: 96 },
   modalOverlay: {
     ...StyleSheet.absoluteFill,
   },

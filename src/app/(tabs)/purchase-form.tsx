@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 /**
  * Purchase form — record stock in from a supplier.
  * Selects products, quantities, and unit costs; increments stock atomically.
@@ -64,13 +65,16 @@ export default function PurchaseFormScreen() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const filtered = (products ?? []).filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase()) ||
-    (p.sku && p.sku.toLowerCase().includes(query.toLowerCase())) ||
-    (p.barcode && p.barcode.toLowerCase().includes(query.toLowerCase()))
+  const filtered = (products ?? []).filter(
+    (p) =>
+      p.name.toLowerCase().includes(query.toLowerCase()) ||
+      (p.sku && p.sku.toLowerCase().includes(query.toLowerCase())) ||
+      (p.barcode && p.barcode.toLowerCase().includes(query.toLowerCase())),
   );
 
   const subtotal = cart.reduce((sum, item) => sum + item.unitCost * item.quantity, 0);
@@ -85,9 +89,7 @@ export default function PurchaseFormScreen() {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
         return prev.map((i) =>
-          i.product.id === product.id
-            ? { ...i, quantity: i.quantity + qty, unitCost: c }
-            : i
+          i.product.id === product.id ? { ...i, quantity: i.quantity + qty, unitCost: c } : i,
         );
       }
       return [...prev, { product, quantity: qty, unitCost: c }];
@@ -142,153 +144,196 @@ export default function PurchaseFormScreen() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Record Purchase" subtitle="Add stock from supplier" style={styles.header} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ flexGrow: 1, paddingVertical: Spacing.lg }}
+      >
+        <SectionHeader title="Record Purchase" subtitle="Add stock from supplier" style={styles.header} />
 
-      {/* Supplier selection */}
-      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
-        <ThemedText variant="label" color="textSecondary" style={styles.label}>
-          Supplier
-        </ThemedText>
-        <View style={styles.supplierList}>
-          {suppliers?.map((s) => (
-            <Pressable
-              key={s.id}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={`Supplier: ${s.name}`}
-              accessibilityState={{ selected: selectedSupplierId === s.id }}
-              onPress={() => setSelectedSupplierId(s.id)}
-              style={[
-                styles.supplierChip,
-                selectedSupplierId === s.id && styles.supplierChipActive,
-                {
-                  borderColor: theme.colors.border,
-                  backgroundColor:
-                    selectedSupplierId === s.id ? theme.colors.brandSurface : theme.colors.surface,
-                },
-              ]}
-            >
-              <ThemedText
-                variant="body"
-                weight="semibold"
-                color={selectedSupplierId === s.id ? theme.colors.brandDark : theme.colors.text}
-                style={styles.supplierName}
-              >
-                {s.name}
-              </ThemedText>
-            </Pressable>
-          ))}
-          {suppliers?.length === 0 && (
-            <ThemedText variant="caption" color="textMuted" style={styles.noSuppliers}>
-              No suppliers yet. Add one first.
-            </ThemedText>
-          )}
-        </View>
-      </PremiumCard>
-
-      {/* Product search */}
-      <ThemedView style={[styles.searchCard, { borderColor: theme.colors.border }]} bg="surface">
-        <SearchField
-          placeholder="Search products by name, SKU, or barcode…"
-          value={query}
-          onChangeText={setQuery}
-          containerStyle={styles.searchContainer}
-        />
-      </ThemedView>
-
-      {/* Product results */}
-      {filtered.length === 0 ? (
-        <EmptyState title={query ? "No products found" : "No products"} subtitle="Add products first in Inventory." />
-      ) : (
-        <View style={[styles.listContainer, { paddingHorizontal: Spacing.xl }]}>
-          {filtered.map((product) => {
-            const inCart = cart.find((i) => i.product.id === product.id);
-            return (
+        {/* Supplier selection */}
+        <PremiumCard
+          bordered
+          padding="md"
+          style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}
+        >
+          <ThemedText variant="label" color="textSecondary" style={styles.label}>
+            Supplier
+          </ThemedText>
+          <View style={styles.supplierList}>
+            {suppliers?.map((s) => (
               <Pressable
-                key={product.id}
+                key={s.id}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={product.name}
-                style={styles.productRow}
+                accessibilityLabel={`Supplier: ${s.name}`}
+                accessibilityState={{ selected: selectedSupplierId === s.id }}
+                onPress={() => setSelectedSupplierId(s.id)}
+                style={[
+                  styles.supplierChip,
+                  selectedSupplierId === s.id && styles.supplierChipActive,
+                  {
+                    borderColor: theme.colors.border,
+                    backgroundColor:
+                      selectedSupplierId === s.id ? theme.colors.brandSurface : theme.colors.surface,
+                  },
+                ]}
               >
-                <ThemedView style={[styles.rowContent, { borderColor: theme.colors.border }]} bg="surface">
-                  <ThemedView style={styles.rowLeft}>
-                    <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
-                      {product.name}
-                    </ThemedText>
-                    <ThemedText variant="caption" color="textSecondary" style={styles.rowSku}>
-                      {product.sku || "—"} • Stock: {product.stockQuantity}
-                    </ThemedText>
-                  </ThemedView>
-                  <ThemedView style={styles.rowRight}>
-                    {inCart ? (
-                      <ThemedText variant="body" weight="bold" color={theme.colors.brandDark} style={styles.rowQty}>
-                        ×{inCart.quantity}
-                      </ThemedText>
-                    ) : (
-                      <AnimatedButton variant="outline" size="sm" onPress={() => handleAddToCart(product)} haptic={false}>
-                        Add
-                      </AnimatedButton>
-                    )}
-                  </ThemedView>
-                </ThemedView>
+                <ThemedText
+                  variant="body"
+                  weight="semibold"
+                  color={selectedSupplierId === s.id ? theme.colors.brandDark : theme.colors.text}
+                  style={styles.supplierName}
+                >
+                  {s.name}
+                </ThemedText>
               </Pressable>
-            );
-          })}
-        </View>
-      )}
-
-      {/* Cart */}
-      {cart.length > 0 && (
-        <ThemedView style={[styles.cartCard, { borderColor: theme.colors.border }]} bg="surface">
-          <SectionHeader title="Purchase Items" style={styles.sectionHeader} />
-          <View style={styles.cartItems}>
-            {cart.map((item) => (
-              <ThemedView key={item.product.id} style={[styles.cartItem, { borderBottomColor: theme.colors.surfaceElevated }]} bg="surface">
-                <ThemedView style={styles.cartItemLeft}>
-                  <ThemedText variant="bodySmall" weight="semibold" color="text" style={styles.cartItemName}>
-                    {item.product.name}
-                  </ThemedText>
-                  <ThemedText variant="caption" color="textSecondary" style={styles.cartItemMeta}>
-                    {item.quantity} × {formatMoney(item.unitCost)} = {formatMoney(item.unitCost * item.quantity)}
-                  </ThemedText>
-                </ThemedView>
-                <AnimatedButton variant="danger" size="sm" onPress={() => handleRemoveFromCart(item.product.id)} haptic={false}>
-                  Remove
-                </AnimatedButton>
-              </ThemedView>
             ))}
+            {suppliers?.length === 0 && (
+              <ThemedText variant="caption" color="textMuted" style={styles.noSuppliers}>
+                No suppliers yet. Add one first.
+              </ThemedText>
+            )}
           </View>
-          <ThemedView style={[styles.cartTotal, { borderTopColor: theme.colors.surfaceElevated }]}>
-            <ThemedText variant="body" color="textSecondary" style={styles.totalLabel}>
-              Subtotal
-            </ThemedText>
-            <ThemedText variant="body" weight="bold" color="text" style={[styles.totalValue, Typography.moneySmall]}>
-              {formatMoney(subtotal)}
-            </ThemedText>
-          </ThemedView>
-        </ThemedView>
-      )}
+        </PremiumCard>
 
-      <View style={[styles.fabContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
-        <AnimatedButton
-          variant="primary"
-          size="lg"
-          onPress={handleSavePurchase}
-          loading={saving}
-          disabled={cart.length === 0 || !selectedSupplierId}
-          haptic
-        >
-          Record Purchase
-        </AnimatedButton>
-      </View>
+        {/* Product search */}
+        <ThemedView style={[styles.searchCard, { borderColor: theme.colors.border }]} bg="surface">
+          <SearchField
+            placeholder="Search products by name, SKU, or barcode…"
+            value={query}
+            onChangeText={setQuery}
+            containerStyle={styles.searchContainer}
+          />
+        </ThemedView>
+
+        {/* Product results */}
+        {filtered.length === 0 ? (
+          <EmptyState
+            title={query ? "No products found" : "No products"}
+            subtitle="Add products first in Inventory."
+          />
+        ) : (
+          <View style={[styles.listContainer, { paddingHorizontal: Spacing.xl }]}>
+            {filtered.map((product) => {
+              const inCart = cart.find((i) => i.product.id === product.id);
+              return (
+                <Pressable
+                  key={product.id}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={product.name}
+                  style={styles.productRow}
+                >
+                  <ThemedView style={[styles.rowContent, { borderColor: theme.colors.border }]} bg="surface">
+                    <ThemedView style={styles.rowLeft}>
+                      <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
+                        {product.name}
+                      </ThemedText>
+                      <ThemedText variant="caption" color="textSecondary" style={styles.rowSku}>
+                        {product.sku || "—"} • Stock: {product.stockQuantity}
+                      </ThemedText>
+                    </ThemedView>
+                    <ThemedView style={styles.rowRight}>
+                      {inCart ? (
+                        <ThemedText
+                          variant="body"
+                          weight="bold"
+                          color={theme.colors.brandDark}
+                          style={styles.rowQty}
+                        >
+                          ×{inCart.quantity}
+                        </ThemedText>
+                      ) : (
+                        <AnimatedButton
+                          variant="outline"
+                          size="sm"
+                          onPress={() => handleAddToCart(product)}
+                          haptic={false}
+                        >
+                          Add
+                        </AnimatedButton>
+                      )}
+                    </ThemedView>
+                  </ThemedView>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        {/* Cart */}
+        {cart.length > 0 && (
+          <ThemedView style={[styles.cartCard, { borderColor: theme.colors.border }]} bg="surface">
+            <SectionHeader title="Purchase Items" style={styles.sectionHeader} />
+            <View style={styles.cartItems}>
+              {cart.map((item) => (
+                <ThemedView
+                  key={item.product.id}
+                  style={[styles.cartItem, { borderBottomColor: theme.colors.surfaceElevated }]}
+                  bg="surface"
+                >
+                  <ThemedView style={styles.cartItemLeft}>
+                    <ThemedText
+                      variant="bodySmall"
+                      weight="semibold"
+                      color="text"
+                      style={styles.cartItemName}
+                    >
+                      {item.product.name}
+                    </ThemedText>
+                    <ThemedText variant="caption" color="textSecondary" style={styles.cartItemMeta}>
+                      {item.quantity} × {formatMoney(item.unitCost)} ={" "}
+                      {formatMoney(item.unitCost * item.quantity)}
+                    </ThemedText>
+                  </ThemedView>
+                  <AnimatedButton
+                    variant="danger"
+                    size="sm"
+                    onPress={() => handleRemoveFromCart(item.product.id)}
+                    haptic={false}
+                  >
+                    Remove
+                  </AnimatedButton>
+                </ThemedView>
+              ))}
+            </View>
+            <ThemedView style={[styles.cartTotal, { borderTopColor: theme.colors.surfaceElevated }]}>
+              <ThemedText variant="body" color="textSecondary" style={styles.totalLabel}>
+                Subtotal
+              </ThemedText>
+              <ThemedText
+                variant="body"
+                weight="bold"
+                color="text"
+                style={[styles.totalValue, Typography.moneySmall]}
+              >
+                {formatMoney(subtotal)}
+              </ThemedText>
+            </ThemedView>
+          </ThemedView>
+        )}
+
+        <View style={[styles.fabContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
+          <AnimatedButton
+            variant="primary"
+            size="lg"
+            onPress={handleSavePurchase}
+            loading={saving}
+            disabled={cart.length === 0 || !selectedSupplierId}
+            haptic
+          >
+            Record Purchase
+          </AnimatedButton>
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: Spacing.sm },
+  header: { marginHorizontal: Spacing.xl, marginBottom: Spacing.sm },
   card: {},
   label: { marginBottom: Spacing.sm },
   supplierList: {
@@ -299,6 +344,7 @@ const styles = StyleSheet.create({
   },
   supplierChip: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
@@ -327,6 +373,7 @@ const styles = StyleSheet.create({
   productRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     padding: Spacing.md,
@@ -336,7 +383,7 @@ const styles = StyleSheet.create({
   rowLeft: { flex: 1 },
   rowName: {},
   rowSku: {},
-  rowRight: { alignItems: "flex-end" },
+  rowRight: { maxWidth: "48%", alignItems: "flex-end" },
   rowQty: {},
   cartCard: {
     marginHorizontal: Spacing.xl,
@@ -349,6 +396,7 @@ const styles = StyleSheet.create({
   cartItems: { marginBottom: Spacing.md },
   cartItem: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: Spacing.sm,
@@ -359,6 +407,7 @@ const styles = StyleSheet.create({
   cartItemMeta: {},
   cartTotal: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     paddingTop: Spacing.sm,
     borderTopWidth: 1,

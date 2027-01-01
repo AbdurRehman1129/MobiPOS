@@ -30,16 +30,22 @@ export function Button({
 }: ButtonProps) {
   const theme = useTheme();
 
-  const labelColor = (() => {
-    if (variant === "outline" || variant === "ghost") {
-      return disabled ? theme.colors.textMuted : theme.colors.brand;
-    }
-    return theme.colors.inverse;
-  })();
+  const labelColor =
+    variant === "secondary"
+      ? theme.colors.text
+      : variant === "outline" || variant === "ghost"
+        ? theme.colors.brandText
+        : theme.name === "dark"
+          ? "#071B21"
+          : "#FFFFFF";
 
   const buttonVariants = {
     primary: { backgroundColor: theme.colors.brand },
-    secondary: { backgroundColor: theme.colors.surfaceElevated },
+    secondary: {
+      backgroundColor: theme.colors.surfaceElevated,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
     outline: {
       backgroundColor: "transparent",
       borderWidth: 1.5,
@@ -55,14 +61,13 @@ export function Button({
     lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
   } as const;
 
-  const accessibilityLabel =
-    typeof children === "string" ? children : undefined;
+  const accessibilityLabel = typeof children === "string" ? children : undefined;
 
   return (
     <Pressable
       disabled={disabled || loading}
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={size === "sm" ? 4 : 0}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       style={[
@@ -75,7 +80,7 @@ export function Button({
       {...otherProps}
     >
       {loading ? (
-        <ThemedText variant="bodySmall" color={theme.colors.textSecondary} style={buttonStyles.label}>
+        <ThemedText variant="bodySmall" color={labelColor} style={buttonStyles.label}>
           Loading…
         </ThemedText>
       ) : (
@@ -89,11 +94,13 @@ export function Button({
 
 const buttonStyles = StyleSheet.create({
   container: {
+    maxWidth: "100%",
+    flexShrink: 1,
     borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   disabled: { opacity: 0.5 },
-  label: { textAlign: "center" },
+  label: { fontWeight: "600", textAlign: "center" },
 });

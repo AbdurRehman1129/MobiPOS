@@ -24,18 +24,20 @@ export type AnimatedButtonProps = ViewProps & {
   haptic?: boolean;
 };
 
-const SIZE_CONFIG: Record<
-  string,
-  { paddingVertical: number; paddingHorizontal: number; minHeight: number }
-> = {
-  sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
-  md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
-  lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
-};
+const SIZE_CONFIG: Record<string, { paddingVertical: number; paddingHorizontal: number; minHeight: number }> =
+  {
+    sm: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36 },
+    md: { paddingVertical: 12, paddingHorizontal: 16, minHeight: 44 },
+    lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
+  };
 
 const VARIANT_STYLES: Record<string, (theme: ReturnType<typeof useTheme>) => object> = {
   primary: (theme) => ({ backgroundColor: theme.colors.brand }),
-  secondary: (theme) => ({ backgroundColor: theme.colors.surfaceElevated }),
+  secondary: (theme) => ({
+    backgroundColor: theme.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  }),
   outline: (theme) => ({
     backgroundColor: "transparent",
     borderWidth: 1.5,
@@ -80,19 +82,21 @@ export function AnimatedButton({
     transform: [{ scale: pressed.value }],
   }));
 
-  const labelColor = (() => {
-    if (disabled) return theme.colors.textMuted;
-    if (variant === "outline" || variant === "ghost") return theme.colors.brand;
-    return theme.colors.inverse;
-  })();
+  const labelColor =
+    variant === "secondary"
+      ? theme.colors.text
+      : variant === "outline" || variant === "ghost"
+        ? theme.colors.brandText
+        : theme.name === "dark"
+          ? "#071B21"
+          : "#FFFFFF";
 
   const sizeConfig = SIZE_CONFIG[size];
   const variantStyle = VARIANT_STYLES[variant]
     ? VARIANT_STYLES[variant](theme)
     : VARIANT_STYLES.primary(theme);
 
-  const accessibilityLabel =
-    typeof children === "string" ? children : undefined;
+  const accessibilityLabel = typeof children === "string" ? children : undefined;
 
   return (
     <AnimatedPressable
@@ -100,7 +104,7 @@ export function AnimatedButton({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       onPress={handlePress}
-      hitSlop={8}
+      hitSlop={size === "sm" ? 4 : 0}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       style={[
@@ -116,11 +120,7 @@ export function AnimatedButton({
       {!loading && typeof children !== "string" && typeof children !== "number" ? (
         children
       ) : (
-        <ThemedText
-          variant="bodySmall"
-          weight="semibold"
-          color={loading ? theme.colors.textMuted : labelColor}
-        >
+        <ThemedText variant="bodySmall" weight="semibold" style={buttonStyles.label} color={labelColor}>
           {loading ? "Loading…" : children}
         </ThemedText>
       )}
@@ -130,11 +130,13 @@ export function AnimatedButton({
 
 const buttonStyles = StyleSheet.create({
   container: {
+    maxWidth: "100%",
+    flexShrink: 1,
     borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   disabled: { opacity: 0.75 },
-  label: { textAlign: "center" },
+  label: { fontWeight: "600", textAlign: "center" },
 });

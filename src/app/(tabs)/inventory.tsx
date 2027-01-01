@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   AnimatedButton,
+  Icon,
   Badge,
   EmptyState,
   PremiumCard,
@@ -63,7 +64,11 @@ export default function Inventory() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
         <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
           <ThemedText variant="title" weight="bold" color="text" style={styles.title}>
@@ -108,7 +113,7 @@ export default function Inventory() {
             />
             <QuickAction
               label="Add product"
-              icon="+"
+              icon="plus"
               onPress={() => router.push("/(tabs)/product-form")}
               disabled={!isAdmin}
             />
@@ -141,9 +146,7 @@ export default function Inventory() {
               scrollEnabled={false}
               renderItem={({ item }) => (
                 <Pressable
-                  onPress={() =>
-                    router.push({ pathname: "/(tabs)/product-detail", params: { id: item.id } })
-                  }
+                  onPress={() => router.push({ pathname: "/(tabs)/product-detail", params: { id: item.id } })}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`View ${item.name}`}
@@ -194,9 +197,7 @@ export default function Inventory() {
           <SectionHeader
             title="Recent movements"
             subtitle={
-              movements.length === 0
-                ? "No recent stock movements."
-                : `Last ${movements.length} movement(s).`
+              movements.length === 0 ? "No recent stock movements." : `Last ${movements.length} movement(s).`
             }
           />
           {loadingMovements ? (
@@ -303,7 +304,6 @@ const styles = StyleSheet.create({
   },
   quickActionIcon: { marginBottom: Spacing.sm },
   quickActionLabel: { textAlign: "center" },
-  quickActionLabelDisabled: { color: "textMuted" },
 });
 
 function QuickAction({
@@ -313,7 +313,7 @@ function QuickAction({
   disabled,
 }: {
   label: string;
-  icon: string;
+  icon: "plus" | "barcode" | "menu";
   onPress: () => void;
   disabled?: boolean;
 }) {
@@ -329,12 +329,13 @@ function QuickAction({
       style={styles.quickAction}
     >
       <ThemedView style={styles.quickActionIcon}>
-        <ThemedText variant="body">{icon}</ThemedText>
+        <Icon name={icon} size={22} color="brandText" />
       </ThemedView>
       <ThemedText
         variant="captionSmall"
         weight="medium"
-        style={[styles.quickActionLabel, disabled && styles.quickActionLabelDisabled]}
+        color={disabled ? "textMuted" : "brandText"}
+        style={styles.quickActionLabel}
       >
         {label}
       </ThemedText>

@@ -24,12 +24,7 @@ import {
 } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { formatMoney } from "@/types";
-import {
-  getSale,
-  getCustomerById,
-  getShopSettings,
-  type SaleWithItems,
-} from "@/db";
+import { getSale, getCustomerById, getShopSettings, type SaleWithItems } from "@/db";
 import {
   buildReceiptHtml,
   printReceiptToFile,
@@ -81,7 +76,7 @@ export default function SaleReceiptScreen() {
               warrantyPolicy: shopRow.warrantyPolicy,
               receiptFooter: shopRow.receiptFooter,
             }
-          : null
+          : null,
       );
       setCustomer(saleRow?.customerId ? await getCustomerById(saleRow.customerId) : null);
       if (!saleRow) {
@@ -135,7 +130,7 @@ export default function SaleReceiptScreen() {
         setGenerating(false);
       }
     },
-    [sale]
+    [sale],
   );
 
   const handleShareWhatsApp = useCallback(async () => {
@@ -151,7 +146,9 @@ export default function SaleReceiptScreen() {
       `Date: ${formatDate(sale.createdAt)}`,
       customer ? `Customer: ${customer.name}` : "Customer: Walk-in",
       "Items:",
-      ...sale.items.map((item) => `• ${item.productName ?? "Item"} × ${item.quantity} — ${formatMoney(item.totalPrice)}`),
+      ...sale.items.map(
+        (item) => `• ${item.productName ?? "Item"} × ${item.quantity} — ${formatMoney(item.totalPrice)}`,
+      ),
       "",
       `Total: ${formatMoney(sale.total)}`,
       `Payment: ${sale.paymentMethod.charAt(0).toUpperCase() + sale.paymentMethod.slice(1)}`,
@@ -162,13 +159,20 @@ export default function SaleReceiptScreen() {
     try {
       await shareReceiptViaWhatsApp({ phone, text: lines.join("\n") });
     } catch {
-      Alert.alert("Could not open WhatsApp", "Make sure WhatsApp or WhatsApp Business is installed, or share the PDF instead.");
+      Alert.alert(
+        "Could not open WhatsApp",
+        "Make sure WhatsApp or WhatsApp Business is installed, or share the PDF instead.",
+      );
     }
   }, [sale, shop, customer]);
 
   if (error) {
     return (
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <ThemedView style={styles.emptyContainer} px={Spacing.xl}>
           <EmptyState icon="warning" title={error} />
           <AnimatedButton
@@ -188,7 +192,11 @@ export default function SaleReceiptScreen() {
 
   if (!sale) {
     return (
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <ThemedView style={styles.center} py={Spacing.xxl}>
           <ThemedText variant="bodySmall" color="textSecondary">
             Loading receipt…
@@ -249,17 +257,20 @@ export default function SaleReceiptScreen() {
 
       {/* Items */}
       <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
-        <SectionHeader
-          title={`Items (${sale.items.length})`}
-          subtitle={formatMoney(sale.subtotal)}
-        />
+        <SectionHeader title={`Items (${sale.items.length})`} subtitle={formatMoney(sale.subtotal)} />
         {sale.items.map((item) => (
           <ThemedView
             key={item.id}
             style={[styles.itemRow, { borderBottomColor: theme.colors.surfaceHover }]}
           >
             <ThemedView style={styles.itemInfo}>
-              <ThemedText variant="body" weight="semibold" color="text" style={styles.itemName} numberOfLines={1}>
+              <ThemedText
+                variant="body"
+                weight="semibold"
+                color="text"
+                style={styles.itemName}
+                numberOfLines={1}
+              >
                 {item.productName ?? "Item"}
               </ThemedText>
               {item.serializedDeviceId && (
@@ -281,36 +292,53 @@ export default function SaleReceiptScreen() {
       {/* Totals */}
       <ThemedView style={styles.totals} px={Spacing.xl} mb={Spacing.md}>
         <ThemedView style={styles.totalsRow}>
-          <ThemedText variant="body" color="textSecondary">Subtotal</ThemedText>
+          <ThemedText variant="body" color="textSecondary">
+            Subtotal
+          </ThemedText>
           <ThemedText variant="body" weight="semibold" color="text">
             {formatMoney(sale.subtotal)}
           </ThemedText>
         </ThemedView>
         {sale.discount > 0 && (
           <ThemedView style={styles.totalsRow}>
-            <ThemedText variant="body" color="textSecondary">Discount</ThemedText>
+            <ThemedText variant="body" color="textSecondary">
+              Discount
+            </ThemedText>
             <ThemedText variant="body" weight="semibold" color="text">
               - {formatMoney(sale.discount)}
             </ThemedText>
           </ThemedView>
         )}
         <ThemedView style={styles.totalsRow}>
-          <ThemedText variant="body" color="textSecondary">Amount received</ThemedText>
+          <ThemedText variant="body" color="textSecondary">
+            Amount received
+          </ThemedText>
           <ThemedText variant="body" weight="semibold" color="text">
             {formatMoney(sale.amountPaid)}
           </ThemedText>
         </ThemedView>
         {sale.amountDue > 0 && (
           <ThemedView style={styles.totalsRow}>
-            <ThemedText variant="body" color="textSecondary">Amount due</ThemedText>
+            <ThemedText variant="body" color="textSecondary">
+              Amount due
+            </ThemedText>
             <ThemedText variant="captionSmall" weight="bold" color="error" style={styles.due}>
               {formatMoney(sale.amountDue)}
             </ThemedText>
           </ThemedView>
         )}
-        <ThemedView style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.surfaceHover }]}>
-          <ThemedText variant="body" weight="bold" color="text">Total</ThemedText>
-          <ThemedText variant="bodySmall" weight="bold" color="brand" style={[styles.totalValue, Typography.moneySmall]}>
+        <ThemedView
+          style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.surfaceHover }]}
+        >
+          <ThemedText variant="body" weight="bold" color="text">
+            Total
+          </ThemedText>
+          <ThemedText
+            variant="bodySmall"
+            weight="bold"
+            color="brand"
+            style={[styles.totalValue, Typography.moneySmall]}
+          >
             {formatMoney(sale.total)}
           </ThemedText>
         </ThemedView>
@@ -457,4 +485,3 @@ const styles = StyleSheet.create({
   emptyContainer: { alignItems: "center", paddingVertical: Spacing.xxl },
   center: { alignItems: "center", justifyContent: "center" },
 });
-

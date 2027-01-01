@@ -1,3 +1,4 @@
+import { useStockPrompt } from "@/components/stock-prompt";
 /**
  * Product list screen — premium.
  * Search, low-stock / out-of-stock filters, category chips, and product cards
@@ -5,12 +6,7 @@
  * queries, stock adjustment, delete) is unchanged; only the UI is upgraded.
  */
 
-import {
-  Alert,
-  FlatList,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Alert, FlatList, StyleSheet, View } from "react-native";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 
@@ -27,16 +23,12 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/types";
-import {
-  listProducts,
-  deleteProduct,
-  setStockQuantity,
-  type ProductWithCategory,
-} from "@/db";
+import { listProducts, deleteProduct, setStockQuantity, type ProductWithCategory } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
 import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export default function ProductList() {
+  const { promptStock, stockDialog } = useStockPrompt();
   const { user } = useAuth();
   const router = useRouter();
   const isAdmin = user?.role === "admin";
@@ -75,14 +67,7 @@ export default function ProductList() {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
       if (q) {
-        const haystack = [
-          p.name,
-          p.model,
-          p.brand,
-          p.sku,
-          p.barcode,
-          p.categoryName,
-        ]
+        const haystack = [p.name, p.model, p.brand, p.sku, p.barcode, p.categoryName]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -101,9 +86,7 @@ export default function ProductList() {
     return (
       <ProductCard
         product={item}
-        onPress={() =>
-          router.push(`/(tabs)/product-detail?id=${item.id}`)
-        }
+        onPress={() => router.push(`/(tabs)/product-detail?id=${item.id}`)}
         onAddToCart={undefined}
         showActions={isAdmin && !archived}
       />
@@ -128,26 +111,22 @@ export default function ProductList() {
   };
 
   const handleDelete = async (id: string) => {
-    Alert.alert(
-      "Delete product",
-      "This cannot be undone. Use stock adjustments instead for corrections.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const actor = { userId: user!.id, role: user!.role };
-              await deleteProduct(actor, id);
-              await loadProducts();
-            } catch (err) {
-              Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");
-            }
-          },
+    Alert.alert("Delete product", "This cannot be undone. Use stock adjustments instead for corrections.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            const actor = { userId: user!.id, role: user!.role };
+            await deleteProduct(actor, id);
+            await loadProducts();
+          } catch (err) {
+            Alert.alert("Error", err instanceof Error ? err.message : "Failed to delete product");
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const cycleCategory = () => {
@@ -164,42 +143,43 @@ export default function ProductList() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <ThemedView style={styles.pageHeader} px={Spacing.xl} py={Spacing.xl}>
-        <SectionHeader
-          title="Products"
-          subtitle={`${filtered.length} product${filtered.length !== 1 ? "s" : ""}`}
-        />
-      </ThemedView>
-
-      <SearchField
-        label="Search products"
-        placeholder="Name, model, brand, SKU, barcode"
-        value={query}
-        onChangeText={setQuery}
-        onSubmitEditing={handleRefresh}
-        style={styles.searchField}
-        containerStyle={styles.searchContainer}
-      />
-
-      <ThemedView style={styles.chips} px={20}>
-        <CategoryChip
-          label={`Low stock ${showLowStockOnly ? "✓" : ""}`}
-          active={showLowStockOnly}
-          onPress={() => setShowLowStockOnly(!showLowStockOnly)}
-        />
-        <CategoryChip
-          label={`Out of stock ${showOutOfStockOnly ? "✓" : ""}`}
-          active={showOutOfStockOnly}
-          onPress={() => setShowOutOfStockOnly(!showOutOfStockOnly)}
-        />
-        <CategoryChip
-          label={categoryLabel}
-          active={!!categoryFilterId}
-          onPress={cycleCategory}
-        />
-      </ThemedView>
-
       <FlatList
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        ListHeaderComponent={
+          <ThemedView style={{ marginHorizontal: -Spacing.xl }}>
+            <ThemedView style={styles.pageHeader} px={Spacing.xl} py={Spacing.xl}>
+              <SectionHeader
+                title="Products"
+                subtitle={`${filtered.length} product${filtered.length !== 1 ? "s" : ""}`}
+              />
+            </ThemedView>
+
+            <SearchField
+              label="Search products"
+              placeholder="Name, model, brand, SKU, barcode"
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={handleRefresh}
+              style={styles.searchField}
+              containerStyle={styles.searchContainer}
+            />
+
+            <ThemedView style={styles.chips} px={20}>
+              <CategoryChip
+                label={`Low stock ${showLowStockOnly ? "✓" : ""}`}
+                active={showLowStockOnly}
+                onPress={() => setShowLowStockOnly(!showLowStockOnly)}
+              />
+              <CategoryChip
+                label={`Out of stock ${showOutOfStockOnly ? "✓" : ""}`}
+                active={showOutOfStockOnly}
+                onPress={() => setShowOutOfStockOnly(!showOutOfStockOnly)}
+              />
+              <CategoryChip label={categoryLabel} active={!!categoryFilterId} onPress={cycleCategory} />
+            </ThemedView>
+          </ThemedView>
+        }
         data={filtered}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
@@ -208,7 +188,9 @@ export default function ProductList() {
         ListEmptyComponent={
           <EmptyState
             title="No products found"
-            subtitle={query ? "Try adjusting your search or filters." : "Add your first product to get started."}
+            subtitle={
+              query ? "Try adjusting your search or filters." : "Add your first product to get started."
+            }
             actionLabel="Add product"
             onActionPress={isAdmin ? () => router.push("/(tabs)/product-form") : undefined}
           />
@@ -224,12 +206,14 @@ export default function ProductList() {
             size="md"
             onPress={() => router.push("/(tabs)/product-form")}
             haptic
+            accessibilityLabel="Add product"
             style={styles.fab}
           >
             +
           </AnimatedButton>
         </View>
       )}
+      {stockDialog}
     </ThemedView>
   );
 }
@@ -254,14 +238,3 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
-
-function promptStock(title: string, message: string, defaultValue: string): Promise<string | null> {
-  return new Promise((resolve) => {
-    Alert.prompt(title, message, [
-      { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
-      { text: "OK", style: "default", onPress: (text) => resolve(text ?? null) },
-    ],
-    "plain-text",
-    defaultValue);
-  });
-}

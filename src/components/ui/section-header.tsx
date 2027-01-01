@@ -34,11 +34,7 @@ export function SectionHeader({
           {title}
         </ThemedText>
         {subtitle && (
-          <ThemedText
-            variant="captionSmall"
-            color={theme.colors.textMuted}
-            style={headerStyles.subtitle}
-          >
+          <ThemedText variant="captionSmall" color={theme.colors.textMuted} style={headerStyles.subtitle}>
             {subtitle}
           </ThemedText>
         )}
@@ -72,6 +68,8 @@ const headerStyles = StyleSheet.create({
   title: { ...Typography.h2, marginBottom: Spacing.xs },
   subtitle: {},
   actions: {
+    maxWidth: "55%",
+    flexWrap: "wrap",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,

@@ -12,7 +12,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { Typography } from "@/theme/tokens";
 
 export type ThemedTextProps = TextProps & {
-  variant?: "title" | "heading" | "h2" | "h3" | "body" | "bodySmall" | "label" | "code" | "caption" | "captionSmall";
+  variant?:
+    "title" | "heading" | "h2" | "h3" | "body" | "bodySmall" | "label" | "code" | "caption" | "captionSmall";
   color?: string;
   weight?: "regular" | "medium" | "semibold" | "bold";
 };
@@ -24,6 +25,7 @@ export function ThemedText({ style, variant = "body", color, weight, ...rest }: 
     <Text
       style={[
         {
+          flexShrink: 1,
           color: color ? (theme.colors[color as keyof typeof theme.colors] ?? color) : theme.colors.text,
         },
         textStyles[variant],

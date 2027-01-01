@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 /**
  * Customer detail — Khata / Udhaar ledger.
  * Shows customer info, outstanding balance, and recent purchases.
@@ -23,11 +24,7 @@ import { getCustomerById, listSales } from "@/db";
 import { useCallback, useEffect, useState } from "react";
 import { Spacing, BorderRadius, Typography } from "@/theme/tokens";
 
-export default function CustomerDetailScreen({
-  params,
-}: {
-  params: { customerId: string };
-}) {
+export default function CustomerDetailScreen({ params }: { params: { customerId: string } }) {
   const theme = useTheme();
   const router = useRouter();
   const customerId = params.customerId;
@@ -41,10 +38,7 @@ export default function CustomerDetailScreen({
     (async () => {
       setLoading(true);
       try {
-        const [cust, saleList] = await Promise.all([
-          getCustomerById(customerId),
-          listSales(customerId),
-        ]);
+        const [cust, saleList] = await Promise.all([getCustomerById(customerId), listSales(customerId)]);
         if (!cancelled) {
           setCustomer(cust);
           setSales(saleList);
@@ -53,7 +47,9 @@ export default function CustomerDetailScreen({
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [customerId]);
 
   const handleRecordPayment = useCallback(() => {
@@ -78,111 +74,140 @@ export default function CustomerDetailScreen({
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Customer Ledger" subtitle={customer.name} style={styles.header} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ flexGrow: 1, paddingVertical: Spacing.lg }}
+      >
+        <SectionHeader title="Customer Ledger" subtitle={customer.name} style={styles.header} />
 
-      {/* Customer info card */}
-      <PremiumCard bordered padding="md" style={[styles.infoCard, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
-        <ThemedView style={styles.infoRow}>
-          <ThemedText variant="body" weight="semibold" color="text" style={styles.infoLabel}>
-            Customer
-          </ThemedText>
-          <ThemedText variant="body" weight="bold" color="text" style={styles.infoName}>
-            {customer.name}
-          </ThemedText>
-        </ThemedView>
-        {customer.phone ? (
-          <ThemedView style={styles.infoRow} mt={Spacing.xs}>
-            <Icon name="phone" size={14} color={theme.colors.textMuted} />
-            <ThemedText variant="caption" color="textSecondary" style={styles.infoPhone}>
-              {customer.phone}
+        {/* Customer info card */}
+        <PremiumCard
+          bordered
+          padding="md"
+          style={[styles.infoCard, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}
+        >
+          <ThemedView style={styles.infoRow}>
+            <ThemedText variant="body" weight="semibold" color="text" style={styles.infoLabel}>
+              Customer
+            </ThemedText>
+            <ThemedText variant="body" weight="bold" color="text" style={styles.infoName}>
+              {customer.name}
             </ThemedText>
           </ThemedView>
-        ) : null}
-        {customer.address ? (
-          <ThemedView style={styles.infoRow} mt={Spacing.xs}>
-            <Icon name="info" size={14} color={theme.colors.textMuted} />
-            <ThemedText variant="caption" color="textSecondary" style={styles.infoPhone}>
-              {customer.address}
-            </ThemedText>
-          </ThemedView>
-        ) : null}
-      </PremiumCard>
-
-      {/* Balance summary */}
-      <View style={[styles.balanceRow, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
-        <ThemedView style={[styles.balanceBox, { borderRightColor: theme.colors.border }]}>
-          <ThemedText variant="caption" color="textMuted" style={styles.balanceLabel}>
-            Total Due
-          </ThemedText>
-          <ThemedText variant="caption" weight="bold" color={theme.colors.error} style={[styles.balanceValue, Typography.moneySmall]}>
-            {formatMoney(totalDue)}
-          </ThemedText>
-        </ThemedView>
-        <ThemedView style={styles.balanceBox}>
-          <ThemedText variant="caption" color="textMuted" style={styles.balanceLabel}>
-            Total Paid
-          </ThemedText>
-          <ThemedText variant="caption" weight="bold" color={theme.colors.success} style={[styles.balanceValue, Typography.moneySmall]}>
-            {formatMoney(totalPaid)}
-          </ThemedText>
-        </ThemedView>
-      </View>
-
-      <SectionHeader title="Recent Purchases" style={styles.sectionHeader} />
-
-      {sales.length === 0 ? (
-        <EmptyState title="No purchases yet" subtitle="This customer has no purchase history." />
-      ) : (
-        <View style={styles.listContainer}>
-          {sales.map((sale) => (
-            <ThemedView key={sale.id} style={[styles.saleRow, { borderColor: theme.colors.border }]} bg="surface">
-              <ThemedView style={styles.saleLeft}>
-                <ThemedText variant="caption" color="textSecondary" style={styles.saleInvoice}>
-                  INV #{sale.invoiceNumber}
-                </ThemedText>
-                <ThemedText variant="body" color="text" style={styles.saleDate}>
-                  {new Date(sale.createdAt).toLocaleDateString()}
-                </ThemedText>
-              </ThemedView>
-              <ThemedView style={styles.saleRight}>
-                <ThemedText variant="body" weight="bold" color={theme.colors.text} style={styles.saleAmount}>
-                  {formatMoney(sale.total)}
-                </ThemedText>
-                <Badge
-                  variant={
-                    sale.paymentStatus === "paid"
-                      ? "success"
-                      : sale.paymentStatus === "partial"
-                        ? "warning"
-                        : "error"
-                  }
-                  style={styles.saleBadge}
-                >
-                  {sale.paymentStatus}
-                </Badge>
-              </ThemedView>
+          {customer.phone ? (
+            <ThemedView style={styles.infoRow} mt={Spacing.xs}>
+              <Icon name="phone" size={14} color={theme.colors.textMuted} />
+              <ThemedText variant="caption" color="textSecondary" style={styles.infoPhone}>
+                {customer.phone}
+              </ThemedText>
             </ThemedView>
-          ))}
-        </View>
-      )}
+          ) : null}
+          {customer.address ? (
+            <ThemedView style={styles.infoRow} mt={Spacing.xs}>
+              <Icon name="info" size={14} color={theme.colors.textMuted} />
+              <ThemedText variant="caption" color="textSecondary" style={styles.infoPhone}>
+                {customer.address}
+              </ThemedText>
+            </ThemedView>
+          ) : null}
+        </PremiumCard>
 
-      <View style={[styles.actionContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
-        <AnimatedButton variant="outline" size="lg" onPress={handleRecordPayment} haptic={false}>
-          Record Payment
-        </AnimatedButton>
-      </View>
+        {/* Balance summary */}
+        <View style={[styles.balanceRow, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
+          <ThemedView style={[styles.balanceBox, { borderRightColor: theme.colors.border }]}>
+            <ThemedText variant="caption" color="textMuted" style={styles.balanceLabel}>
+              Total Due
+            </ThemedText>
+            <ThemedText
+              variant="caption"
+              weight="bold"
+              color={theme.colors.error}
+              style={[styles.balanceValue, Typography.moneySmall]}
+            >
+              {formatMoney(totalDue)}
+            </ThemedText>
+          </ThemedView>
+          <ThemedView style={styles.balanceBox}>
+            <ThemedText variant="caption" color="textMuted" style={styles.balanceLabel}>
+              Total Paid
+            </ThemedText>
+            <ThemedText
+              variant="caption"
+              weight="bold"
+              color={theme.colors.success}
+              style={[styles.balanceValue, Typography.moneySmall]}
+            >
+              {formatMoney(totalPaid)}
+            </ThemedText>
+          </ThemedView>
+        </View>
+
+        <SectionHeader title="Recent Purchases" style={styles.sectionHeader} />
+
+        {sales.length === 0 ? (
+          <EmptyState title="No purchases yet" subtitle="This customer has no purchase history." />
+        ) : (
+          <View style={styles.listContainer}>
+            {sales.map((sale) => (
+              <ThemedView
+                key={sale.id}
+                style={[styles.saleRow, { borderColor: theme.colors.border }]}
+                bg="surface"
+              >
+                <ThemedView style={styles.saleLeft}>
+                  <ThemedText variant="caption" color="textSecondary" style={styles.saleInvoice}>
+                    INV #{sale.invoiceNumber}
+                  </ThemedText>
+                  <ThemedText variant="body" color="text" style={styles.saleDate}>
+                    {new Date(sale.createdAt).toLocaleDateString()}
+                  </ThemedText>
+                </ThemedView>
+                <ThemedView style={styles.saleRight}>
+                  <ThemedText
+                    variant="body"
+                    weight="bold"
+                    color={theme.colors.text}
+                    style={styles.saleAmount}
+                  >
+                    {formatMoney(sale.total)}
+                  </ThemedText>
+                  <Badge
+                    variant={
+                      sale.paymentStatus === "paid"
+                        ? "success"
+                        : sale.paymentStatus === "partial"
+                          ? "warning"
+                          : "error"
+                    }
+                    style={styles.saleBadge}
+                  >
+                    {sale.paymentStatus}
+                  </Badge>
+                </ThemedView>
+              </ThemedView>
+            ))}
+          </View>
+        )}
+
+        <View style={[styles.actionContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
+          <AnimatedButton variant="outline" size="lg" onPress={handleRecordPayment} haptic={false}>
+            Record Payment
+          </AnimatedButton>
+        </View>
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: Spacing.md },
+  header: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   infoCard: {
     borderRadius: BorderRadius.md,
     borderWidth: 1,
   },
-  infoRow: { flexDirection: "row", alignItems: "center" },
+  infoRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
   infoLabel: {},
   infoName: {},
   infoPhone: {},
@@ -199,6 +224,7 @@ const styles = StyleSheet.create({
   listContainer: { paddingHorizontal: Spacing.xl },
   saleRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     padding: Spacing.md,

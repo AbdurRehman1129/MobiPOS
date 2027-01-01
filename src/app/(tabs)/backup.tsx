@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 /**
  * Backup / Restore screen.
  * Encrypted database exports (the live DB is SQLCipher-encrypted at rest)
@@ -8,13 +9,7 @@
 import { Alert, StyleSheet, View } from "react-native";
 import { useCallback, useState } from "react";
 
-import {
-  AnimatedButton,
-  PremiumCard,
-  SectionHeader,
-  ThemedText,
-  ThemedView,
-} from "@/components/ui";
+import { AnimatedButton, PremiumCard, SectionHeader, ThemedText, ThemedView } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
@@ -81,101 +76,108 @@ export default function BackupScreen() {
             }
           },
         },
-      ]
+      ],
     );
   }, [isAdmin, loadLastBackup]);
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader
-        title="Backup / Restore"
-        subtitle="Encrypted database exports and imports"
-        style={styles.header}
-      />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ flexGrow: 1, paddingVertical: Spacing.lg }}
+      >
+        <SectionHeader
+          title="Backup / Restore"
+          subtitle="Encrypted database exports and imports"
+          style={styles.header}
+        />
 
-      {status && (
-        <PremiumCard
-          bordered
-          padding="md"
-          style={[
-            styles.card,
-            {
-              marginHorizontal: Spacing.xl,
-              marginBottom: Spacing.md,
-              borderColor: status.kind === "success" ? theme.colors.success : theme.colors.error,
-            },
-          ]}
-        >
-          <ThemedText
-            variant="caption"
-            color={status.kind === "success" ? "brand" : "error"}
-            style={styles.statusText}
+        {status && (
+          <PremiumCard
+            bordered
+            padding="md"
+            style={[
+              styles.card,
+              {
+                marginHorizontal: Spacing.xl,
+                marginBottom: Spacing.md,
+                borderColor: status.kind === "success" ? theme.colors.success : theme.colors.error,
+              },
+            ]}
           >
-            {status.message}
-          </ThemedText>
-        </PremiumCard>
-      )}
-
-      <SectionHeader title="Database" />
-      <PremiumCard bordered padding="md" style={styles.card}>
-        <ThemedView style={styles.settingRow}>
-          <ThemedView style={styles.settingBody} flex={1}>
-            <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
-              Last backup
+            <ThemedText
+              variant="caption"
+              color={status.kind === "success" ? "brand" : "error"}
+              style={styles.statusText}
+            >
+              {status.message}
             </ThemedText>
-            <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
-              {lastBackup ? formatDate(lastBackup) : "Never"}
-            </ThemedText>
-          </ThemedView>
-          <AnimatedButton
-            variant="ghost"
-            size="sm"
-            onPress={handleCreateBackup}
-            disabled={!isAdmin}
-            haptic={false}
-          >
-            {isAdmin ? "Back up now" : "Admin only"}
-          </AnimatedButton>
-        </ThemedView>
-      </PremiumCard>
+          </PremiumCard>
+        )}
 
-      {isAdmin && (
+        <SectionHeader title="Database" />
         <PremiumCard bordered padding="md" style={styles.card}>
           <ThemedView style={styles.settingRow}>
             <ThemedView style={styles.settingBody} flex={1}>
               <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
-                Restore from backup
+                Last backup
               </ThemedText>
               <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
-                Pick a .mbak backup file. Replaces all current data.
+                {lastBackup ? formatDate(lastBackup) : "Never"}
               </ThemedText>
             </ThemedView>
-            <AnimatedButton variant="primary" size="sm" onPress={handleRestoreBackup} haptic>
-              Choose file
+            <AnimatedButton
+              variant="ghost"
+              size="sm"
+              onPress={handleCreateBackup}
+              disabled={!isAdmin}
+              haptic={false}
+            >
+              {isAdmin ? "Back up now" : "Admin only"}
             </AnimatedButton>
           </ThemedView>
         </PremiumCard>
-      )}
 
-      {!isAdmin && (
-        <PremiumCard bordered padding="md" style={styles.card}>
-          <ThemedText variant="caption" color="textSecondary" style={styles.hint}>
-            Backup and restore are admin-only operations.
-          </ThemedText>
-        </PremiumCard>
-      )}
+        {isAdmin && (
+          <PremiumCard bordered padding="md" style={styles.card}>
+            <ThemedView style={styles.settingRow}>
+              <ThemedView style={styles.settingBody} flex={1}>
+                <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
+                  Restore from backup
+                </ThemedText>
+                <ThemedText variant="caption" color="textSecondary" style={styles.settingSubtitle}>
+                  Pick a .mbak backup file. Replaces all current data.
+                </ThemedText>
+              </ThemedView>
+              <AnimatedButton variant="primary" size="sm" onPress={handleRestoreBackup} haptic>
+                Choose file
+              </AnimatedButton>
+            </ThemedView>
+          </PremiumCard>
+        )}
 
-      <View style={styles.spacer} />
+        {!isAdmin && (
+          <PremiumCard bordered padding="md" style={styles.card}>
+            <ThemedText variant="caption" color="textSecondary" style={styles.hint}>
+              Backup and restore are admin-only operations.
+            </ThemedText>
+          </PremiumCard>
+        )}
+
+        <View style={styles.spacer} />
+      </ScrollView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: Spacing.md },
+  header: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   card: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   settingRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
   },

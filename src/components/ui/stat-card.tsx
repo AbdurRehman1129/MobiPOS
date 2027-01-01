@@ -52,7 +52,11 @@ export function StatCard({
           </View>
         )}
         {trend && (
-          <ThemedText variant="captionSmall" weight="medium" style={[styles.trend, { color: trend.up ? theme.colors.success : theme.colors.error }]}>
+          <ThemedText
+            variant="captionSmall"
+            weight="medium"
+            style={[styles.trend, { color: trend.up ? theme.colors.success : theme.colors.error }]}
+          >
             {trend.up ? "↑" : "↓"} {trend.label}
           </ThemedText>
         )}
@@ -78,13 +82,20 @@ const styles = StyleSheet.create({
   card: {
     flexBasis: "46%",
     flexGrow: 1,
-    minWidth: 120,
+    minWidth: 112,
+    flexShrink: 1,
     borderRadius: BorderRadius.xl,
     borderWidth: 1,
     padding: Spacing.md,
   },
   header: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  icon: { width: 36, height: 36, borderRadius: BorderRadius.md, alignItems: "center", justifyContent: "center" },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   trend: { flexShrink: 1 },
   label: { marginBottom: Spacing.xs },
   value: {

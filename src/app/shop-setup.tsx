@@ -12,11 +12,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 
 import { AnimatedButton, Input, PremiumCard, ThemedText, Spinner } from "@/components/ui";
-import {
-  getShopSettings,
-  upsertShopSettings,
-  writeAuditLog,
-} from "@/db";
+import { getShopSettings, upsertShopSettings, writeAuditLog } from "@/db";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { Spacing, BorderRadius } from "@/theme/tokens";
@@ -111,8 +107,11 @@ export default function ShopSetupScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl }]}>
-        <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl }]}
+      >
+        <PremiumCard bordered padding="md" style={styles.card}>
           <ThemedText variant="heading" color="text" style={[styles.title, { textAlign: "center" }]}>
             Shop Setup
           </ThemedText>
@@ -221,6 +220,7 @@ const styles = StyleSheet.create({
   title: { marginBottom: Spacing.xs },
   subtitle: {},
   logoRow: {
+    flexWrap: "wrap",
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,

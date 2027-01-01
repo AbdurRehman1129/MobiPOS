@@ -1,43 +1,70 @@
-/**
- * Bottom tab navigation for MobiPOS.
- * Tabs: Home, Inventory, Sell, Sales, More.
- *
- * Icons are plain text labels, not SVG/lucide React elements, because
- * react-native-svg native modules are not linked in the existing development
- * APK. Using SVG data URIs as tab icon sources can trigger RNSVGPath native
- * view creation which crashes on this APK. Icons can be reintroduced once
- * react-native-svg is properly linked via an EAS cloud build (Phase 2+).
- */
-
-import { NativeTabs } from "expo-router/native-tabs";
-
+import { Tabs } from "expo-router";
+import { Image } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/hooks/use-theme";
 
-const TABS: Array<{
-  name: string;
-  label: string;
-}> = [
-  { name: "index", label: "Home" },
-  { name: "inventory", label: "Inventory" },
-  { name: "sell", label: "Sell" },
-  { name: "sales", label: "Sales" },
-  { name: "more", label: "More" },
+const tabs = [
+  { name: "index", title: "Home", icon: require("../../assets/controls/index.png") },
+  { name: "inventory", title: "Inventory", icon: require("../../assets/controls/inventory.png") },
+  { name: "sell", title: "Sell", icon: require("../../assets/controls/sell.png") },
+  { name: "sales", title: "Sales", icon: require("../../assets/controls/sales.png") },
+  { name: "more", title: "More", icon: require("../../assets/controls/more.png") },
+];
+
+const details = [
+  "backup",
+  "category-form",
+  "category-list",
+  "customer-form",
+  "customer/[customerId]",
+  "customers",
+  "expense-form",
+  "expenses",
+  "product-detail",
+  "product-form",
+  "product-list",
+  "purchase-form",
+  "purchases",
+  "reports",
+  "sale/[saleId]",
+  "supplier-form",
+  "suppliers",
 ];
 
 export default function AppTabs() {
-  const theme = useTheme();
-
+  const { colors } = useTheme();
   return (
-    <NativeTabs
-      backgroundColor={theme.colors.surface}
-      indicatorColor={theme.colors.brand}
-      labelStyle={{ selected: { color: theme.colors.brand } }}
-    >
-      {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-      ))}
-    </NativeTabs>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.background }}>
+      <Tabs
+        backBehavior="history"
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: colors.background },
+          tabBarHideOnKeyboard: true,
+          tabBarActiveTintColor: colors.brandText,
+          tabBarActiveBackgroundColor: colors.brandSurface,
+          tabBarInactiveTintColor: colors.textSecondary,
+          tabBarLabelPosition: "below-icon",
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+          tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        }}
+      >
+        {tabs.map(({ name, title, icon }) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            options={{
+              title,
+              tabBarIcon: ({ color }) => (
+                <Image source={icon} style={{ width: 22, height: 22, tintColor: color }} />
+              ),
+            }}
+          />
+        ))}
+        {details.map((name) => (
+          <Tabs.Screen key={name} name={name} options={{ href: null }} />
+        ))}
+      </Tabs>
+    </SafeAreaView>
   );
 }
