@@ -31,6 +31,7 @@ import {
 } from "@/db";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export default function DashboardScreen() {
   const { user } = useAuth();
@@ -101,13 +102,13 @@ export default function DashboardScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <ThemedText variant="caption" color="textSecondary" style={styles.greeting}>
+            <ThemedText variant="label" color="textSecondary" style={styles.greeting}>
               {greeting}
             </ThemedText>
-            <ThemedText variant="title" color="text" style={styles.shopName}>
+            <ThemedText variant="heading" color="text" style={styles.shopName}>
               {settings?.shopName ?? "MobiPOS"}
             </ThemedText>
-            <ThemedText variant="captionSmall" color="textMuted" style={styles.date}>
+            <ThemedText variant="caption" color="textMuted" style={styles.date}>
               {today}
             </ThemedText>
           </View>
@@ -117,6 +118,7 @@ export default function DashboardScreen() {
               setHideAmounts(!hideAmounts);
             }}
             accessibilityRole="button"
+            accessibilityLabel={hideAmounts ? "Show amounts" : "Hide amounts"}
             style={[
               styles.eyeToggle,
               { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
@@ -135,28 +137,27 @@ export default function DashboardScreen() {
             label="Total Revenue"
             value={money(totalRevenue)}
             variant="brand"
-            icon="💰"
+            icon="cash"
             animateValue={!hideAmounts}
           />
           <StatCard
             label="Total Sales"
             value={totalSalesCount}
             variant="success"
-            icon="🧾"
+            icon="check"
             animateValue={!loading}
           />
           <StatCard
             label="Low Stock Alerts"
             value={lowStockCount}
             variant={lowStockCount > 0 ? "warning" : "success"}
-            icon="⚠️"
+            icon="warning"
             animateValue={!loading}
           />
           <StatCard
             label="Outstanding"
             value={money(outstandingAmount)}
             variant={outstandingAmount > 0 ? "error" : "success"}
-            icon="💸"
             animateValue={!hideAmounts}
           />
         </View>
@@ -214,12 +215,12 @@ export default function DashboardScreen() {
         {loading ? (
           <View style={styles.skeletonSection}>
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} width={160} height={100} borderRadius={14} />
+              <Skeleton key={i} width={160} height={100} borderRadius={BorderRadius.lg} />
             ))}
           </View>
         ) : lowStockProducts.length === 0 ? (
           <EmptyState
-            icon="✅"
+            icon="check"
             title="No low stock alerts"
             subtitle="Every product is above its minimum threshold."
           />
@@ -232,7 +233,7 @@ export default function DashboardScreen() {
                     <ThemedText variant="body" weight="semibold" style={styles.listItemName}>
                       {item.name}
                     </ThemedText>
-                    <ThemedText variant="captionSmall" color="textSecondary" style={styles.listItemMeta}>
+                    <ThemedText variant="caption" color="textSecondary" style={styles.listItemMeta}>
                       {item.sku ?? "No SKU"} • {item.stockQuantity} left
                     </ThemedText>
                   </View>
@@ -256,12 +257,12 @@ export default function DashboardScreen() {
         {loading ? (
           <View style={styles.skeletonSection}>
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} width="100%" height={64} borderRadius={12} />
+              <Skeleton key={i} width="100%" height={64} borderRadius={BorderRadius.md} />
             ))}
           </View>
         ) : sales.length === 0 ? (
           <EmptyState
-            icon="🧾"
+            icon="info"
             title="No transactions yet"
             subtitle="Your first sale will appear here."
           />
@@ -274,7 +275,7 @@ export default function DashboardScreen() {
                     <ThemedText variant="body" weight="semibold" style={styles.listItemName}>
                       {item.invoiceNumber}
                     </ThemedText>
-                    <ThemedText variant="captionSmall" color="textSecondary" style={styles.listItemMeta}>
+                    <ThemedText variant="caption" color="textSecondary" style={styles.listItemMeta}>
                       {new Date(item.createdAt).toLocaleDateString("en-PK", {
                         day: "numeric",
                         month: "short",
@@ -283,11 +284,7 @@ export default function DashboardScreen() {
                       })}
                     </ThemedText>
                   </View>
-                  <ThemedText
-                    variant="body"
-                    weight="bold"
-                    style={[styles.listItemAmount, { color: theme.colors.brand }]}
-                  >
+                  <ThemedText variant="body" weight="bold" style={[styles.listItemAmount, { color: theme.colors.brand }]}>
                     {money(item.total ?? 0)}
                   </ThemedText>
                 </View>
@@ -310,45 +307,37 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing.lg,
   },
   greeting: {
-    fontSize: 13,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 2,
+    marginBottom: Spacing.xs,
   },
   shopName: {
-    fontSize: 25,
-    fontWeight: "800",
-    letterSpacing: -0.3,
-    marginBottom: 2,
+    marginBottom: Spacing.xs,
   },
-  date: {
-    fontSize: 12,
-  },
+  date: {},
   eyeToggle: {
-    marginLeft: 12,
-    padding: 12,
-    borderRadius: 24,
+    marginLeft: Spacing.md,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xxl,
     borderWidth: 1,
   },
   eyeLabel: {
     textAlign: "center",
   },
-  section: { marginHorizontal: 20, marginBottom: 12 },
+  section: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   statRow: {
     flexWrap: "wrap",
     flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+    marginBottom: Spacing.xl,
   },
   errorCard: {
-    marginHorizontal: 20,
-    marginBottom: 16,
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.lg,
     alignSelf: "center",
     width: "auto",
   },
@@ -358,27 +347,27 @@ const styles = StyleSheet.create({
   actionRow: {
     flexWrap: "wrap",
     flexDirection: "row",
-    gap: 10,
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+    marginBottom: Spacing.xl,
   },
   actionButton: {
     flexBasis: "46%",
     flexGrow: 1,
-    paddingHorizontal: 6,
+    paddingHorizontal: Spacing.sm,
     minHeight: 48,
   },
   skeletonSection: {
-    paddingHorizontal: 20,
-    gap: 10,
-    marginBottom: 20,
+    paddingHorizontal: Spacing.xl,
+    gap: Spacing.sm,
+    marginBottom: Spacing.xl,
   },
   listContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingHorizontal: Spacing.xl,
+    paddingBottom: Spacing.xl,
   },
   listItem: {
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
     width: "100%",
   },
   listItemRow: {
@@ -387,17 +376,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   listItemName: {
-    fontSize: 15,
-    marginBottom: 2,
+    marginBottom: Spacing.xs,
   },
-  listItemMeta: {
-    fontSize: 12,
-  },
-  listItemAmount: {
-    fontSize: 15,
-  },
+  listItemMeta: {},
+  listItemAmount: {},
   badge: {
-    marginLeft: 8,
+    marginLeft: Spacing.sm,
   },
-  bottomSpacer: { height: 20 },
+  bottomSpacer: { height: Spacing.xl },
 });

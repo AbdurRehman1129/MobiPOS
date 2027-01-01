@@ -1,12 +1,16 @@
 /**
  * Expenses screen — shop operating expenses.
+ * Lists expenses with category, date, amount, and a running total.
+ * Business logic unchanged; only the UI is upgraded.
  */
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   AnimatedButton,
   EmptyState,
+  Icon,
   SectionHeader,
   ThemedText,
   ThemedView,
@@ -16,8 +20,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
 import { listExpenses, type Expense, type ExpenseCategory } from "@/db";
+import { Spacing, BorderRadius, Typography } from "@/theme/tokens";
 
 const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   rent: "Rent",
@@ -50,14 +54,14 @@ export default function ExpensesScreen() {
     return () => { cancelled = true; };
   }, []);
 
-  async function handleAddExpense() {
+  const handleAddExpense = useCallback(() => {
     hapticsLight();
     router.push("/expense-form");
-  }
+  }, [router]);
 
-  async function handleSearch(value: string) {
+  const handleSearch = useCallback((value: string) => {
     setQuery(value);
-  }
+  }, []);
 
   const filtered = (expenses ?? []).filter((e) =>
     e.description?.toLowerCase().includes(query.toLowerCase()) ||
@@ -68,21 +72,28 @@ export default function ExpensesScreen() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Expenses" subtitle="Shop operating expenses" style={styles.header} />
+      <SectionHeader
+        title="Expenses"
+        subtitle="Shop operating expenses"
+        style={[styles.header, { marginBottom: Spacing.md }]}
+      />
 
       <SearchField
         placeholder="Search expenses by category or description…"
         value={query}
         onChangeText={handleSearch}
-        containerStyle={styles.searchContainer}
+        containerStyle={[
+          styles.searchContainer,
+          { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
+        ]}
       />
 
       {/* Total */}
-      <ThemedView style={styles.totalCard} bg="surface">
+      <ThemedView style={[styles.totalCard, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]} bg="surface">
         <ThemedText variant="caption" color="textMuted" style={styles.totalLabel}>
           Total (filtered)
         </ThemedText>
-        <ThemedText variant="body" weight="bold" color={theme.colors.error} style={styles.totalValue}>
+        <ThemedText variant="bodySmall" weight="bold" color={theme.colors.error} style={[styles.totalValue, Typography.moneySmall]}>
           {formatMoney(total)}
         </ThemedText>
       </ThemedView>
@@ -105,19 +116,25 @@ export default function ExpensesScreen() {
       ) : (
         <View style={styles.listContainer}>
           {filtered.map((expense) => (
-            <Pressable key={expense.id} style={styles.expenseRow}>
-              <ThemedView style={styles.rowContent} bg="surface">
+            <Pressable
+              key={expense.id}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`${CATEGORY_LABELS[expense.category]} expense, ${formatMoney(expense.amount)}`}
+              style={styles.expenseRow}
+            >
+              <ThemedView style={[styles.rowContent, { borderColor: theme.colors.surfaceHover }]} bg="surface">
                 <ThemedView style={styles.rowLeft}>
                   <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
                     {CATEGORY_LABELS[expense.category]}
                   </ThemedText>
                   <ThemedText variant="caption" color="textSecondary" style={styles.rowMeta}>
-                    {new Date(expense.expenseDate).toLocaleDateString()} •
+                    {new Date(expense.expenseDate).toLocaleDateString()} •{" "}
                     {expense.description || "No description"}
                   </ThemedText>
                 </ThemedView>
                 <ThemedView style={styles.rowRight}>
-                  <ThemedText variant="body" weight="bold" color={theme.colors.text} style={styles.rowAmount}>
+                  <ThemedText variant="bodySmall" weight="bold" color={theme.colors.text} style={[styles.rowAmount, Typography.moneySmall]}>
                     -{formatMoney(expense.amount)}
                   </ThemedText>
                 </ThemedView>
@@ -138,38 +155,34 @@ export default function ExpensesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
-  searchContainer: { marginHorizontal: 20, marginBottom: 12 },
+  header: { marginBottom: Spacing.md },
+  searchContainer: {},
   totalCard: {
-    marginHorizontal: 20,
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
   },
-  totalLabel: { fontSize: 12, textTransform: "uppercase" },
-  totalValue: { fontSize: 20 },
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  totalLabel: {},
+  totalValue: {},
+  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
   emptyText: { textAlign: "center" },
-  listContainer: { paddingHorizontal: 20 },
-  expenseRow: { marginBottom: 8 },
+  listContainer: { paddingHorizontal: Spacing.xl },
+  expenseRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   rowLeft: { flex: 1 },
-  rowName: { fontSize: 15, marginBottom: 2 },
-  rowMeta: { fontSize: 13 },
+  rowName: {},
+  rowMeta: {},
   rowRight: { alignItems: "flex-end" },
-  rowAmount: { fontSize: 16 },
-  fabContainer: { marginHorizontal: 20, marginBottom: 30 },
+  rowAmount: {},
+  fabContainer: { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl },
 });

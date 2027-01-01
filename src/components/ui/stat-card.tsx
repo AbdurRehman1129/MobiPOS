@@ -1,6 +1,14 @@
-import { StyleSheet, Text, View } from "react-native";
+/**
+ * StatCard — presents one real metric with a single accent tint. No emoji
+ * bubbles; the optional icon is a symbol from the Icons token set.
+ */
+
+import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useTheme } from "@/hooks/use-theme";
+import { ThemedText } from "@/components/ui/themed-text";
+import { Icon } from "@/components/ui/icon";
+import { BorderRadius, Spacing, Typography, type IconName } from "@/theme/tokens";
 
 export interface StatCardProps {
   label: string;
@@ -8,7 +16,7 @@ export interface StatCardProps {
   prefix?: string;
   suffix?: string;
   variant?: "brand" | "success" | "warning" | "error" | "info";
-  icon?: React.ReactNode;
+  icon?: IconName;
   trend?: { label: string; up: boolean };
   animateValue?: boolean;
 }
@@ -37,23 +45,21 @@ export function StatCard({
 
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, { marginBottom: Spacing.sm }]}>
         {icon != null && (
           <View style={[styles.icon, { backgroundColor: config.background }]}>
-            {typeof icon === "string" || typeof icon === "number" ? (
-              <Text style={styles.symbol}>{icon}</Text>
-            ) : (
-              icon
-            )}
+            <Icon name={icon} size={20} color={config.text} />
           </View>
         )}
         {trend && (
-          <Text style={{ color: trend.up ? theme.colors.success : theme.colors.error, flexShrink: 1 }}>
+          <ThemedText variant="captionSmall" weight="medium" style={[styles.trend, { color: trend.up ? theme.colors.success : theme.colors.error }]}>
             {trend.up ? "↑" : "↓"} {trend.label}
-          </Text>
+          </ThemedText>
         )}
       </View>
-      <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{label}</Text>
+      <ThemedText variant="caption" weight="medium" color={theme.colors.textSecondary} style={styles.label}>
+        {label}
+      </ThemedText>
       <Animated.Text
         entering={animateValue ? FadeIn.duration(180) : undefined}
         adjustsFontSizeToFit
@@ -72,14 +78,17 @@ const styles = StyleSheet.create({
   card: {
     flexBasis: "46%",
     flexGrow: 1,
-    minWidth: 116,
-    borderRadius: 18,
+    minWidth: 120,
+    borderRadius: BorderRadius.xl,
     borderWidth: 1,
-    padding: 14,
+    padding: Spacing.md,
   },
-  header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
-  icon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  symbol: { fontSize: 18 },
-  label: { fontSize: 13, fontWeight: "600", marginBottom: 4, flexGrow: 1 },
-  value: { fontSize: 23, fontWeight: "800", fontVariant: ["tabular-nums"], letterSpacing: -0.5 },
+  header: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  icon: { width: 36, height: 36, borderRadius: BorderRadius.md, alignItems: "center", justifyContent: "center" },
+  trend: { flexShrink: 1 },
+  label: { marginBottom: Spacing.xs },
+  value: {
+    ...Typography.money,
+    fontVariant: ["tabular-nums"],
+  },
 });

@@ -1,7 +1,7 @@
 import { View, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Elevation } from "@/theme/tokens";
+import { BorderRadius, Elevation, Spacing } from "@/theme/tokens";
 
 export type CardProps = ViewProps & {
   elevated?: boolean;
@@ -13,9 +13,9 @@ export function Card({ elevated = false, padding = "md", style, children, ...oth
 
   const paddings = {
     none: { padding: 0 },
-    sm: { padding: 12 },
-    md: { padding: 16 },
-    lg: { padding: 24 },
+    sm: { padding: Spacing.md },
+    md: { padding: Spacing.lg },
+    lg: { padding: Spacing.xxl },
   } as const;
 
   const baseStyle = {

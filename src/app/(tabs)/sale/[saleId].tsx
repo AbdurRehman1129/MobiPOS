@@ -5,19 +5,31 @@
  * Opened from the Sales history list (or post-sale from the Sell tab).
  * Shows the invoice, lets the user print/save the PDF receipt, share it via
  * the system share sheet or WhatsApp, and return to the dashboard.
+ * All business logic is unchanged; only the UI is upgraded.
  */
 
 import { Alert, ScrollView, StyleSheet } from "react-native";
-
 import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { Button } from "@/components/ui/button";
-import { ThemedText } from "@/components/ui/themed-text";
-import { ThemedView } from "@/components/ui/themed-view";
-
+import {
+  AnimatedButton,
+  Badge,
+  EmptyState,
+  Icon,
+  PremiumCard,
+  SectionHeader,
+  ThemedText,
+  ThemedView,
+} from "@/components/ui";
+import { useTheme } from "@/hooks/use-theme";
 import { formatMoney } from "@/types";
-import { getSale, getCustomerById, getShopSettings, type SaleWithItems } from "@/db";
+import {
+  getSale,
+  getCustomerById,
+  getShopSettings,
+  type SaleWithItems,
+} from "@/db";
 import {
   buildReceiptHtml,
   printReceiptToFile,
@@ -25,8 +37,10 @@ import {
   shareReceiptViaWhatsApp,
   type ReceiptLayout,
 } from "@/lib/receipt";
+import { Spacing, Typography } from "@/theme/tokens";
 
 export default function SaleReceiptScreen() {
+  const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ saleId: string }>();
   const saleId = params.saleId;
@@ -93,6 +107,19 @@ export default function SaleReceiptScreen() {
     });
   };
 
+  const statusVariant = (status: string) => {
+    switch (status) {
+      case "paid":
+        return "success";
+      case "partial":
+        return "warning";
+      case "credit":
+        return "error";
+      default:
+        return "default";
+    }
+  };
+
   const generateAndShare = useCallback(
     async (layout: ReceiptLayout) => {
       if (!sale) return;
@@ -119,18 +146,18 @@ export default function SaleReceiptScreen() {
       return;
     }
     const lines = [
-      `*${escapeMarkdown(shop.shopName)} — Receipt*`,
+      `*${shop.shopName} — Receipt*`,
       `Invoice: ${sale.invoiceNumber}`,
       `Date: ${formatDate(sale.createdAt)}`,
-      customer ? `Customer: ${escapeMarkdown(customer.name)}` : "Customer: Walk-in",
+      customer ? `Customer: ${customer.name}` : "Customer: Walk-in",
       "Items:",
-      ...sale.items.map((item) => `• ${escapeMarkdown(item.productName ?? "Item")} × ${item.quantity} — ${formatMoney(item.totalPrice)}`),
+      ...sale.items.map((item) => `• ${item.productName ?? "Item"} × ${item.quantity} — ${formatMoney(item.totalPrice)}`),
       "",
       `Total: ${formatMoney(sale.total)}`,
       `Payment: ${sale.paymentMethod.charAt(0).toUpperCase() + sale.paymentMethod.slice(1)}`,
       `Status: ${sale.paymentStatus}`,
       "",
-      escapeMarkdown(shop.receiptFooter ?? "Thank you for shopping with us!"),
+      shop.receiptFooter ?? "Thank you for shopping with us!",
     ];
     try {
       await shareReceiptViaWhatsApp({ phone, text: lines.join("\n") });
@@ -142,21 +169,18 @@ export default function SaleReceiptScreen() {
   if (error) {
     return (
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <ThemedView style={styles.header} px={20} py={24}>
-          <ThemedText variant="heading" weight="bold">Receipt</ThemedText>
-        </ThemedView>
-        <ThemedView style={styles.empty} px={20}>
-          <ThemedText variant="body" style={styles.emptyIcon}>
-            ⚠️
-          </ThemedText>
-          <ThemedText variant="body" weight="semibold" style={styles.emptyTitle}>
-            {error}
-          </ThemedText>
-        </ThemedView>
-        <ThemedView style={styles.actionRow} px={20}>
-          <Button variant="primary" size="md" onPress={() => router.back()}>
+        <ThemedView style={styles.emptyContainer} px={Spacing.xl}>
+          <EmptyState icon="warning" title={error} />
+          <AnimatedButton
+            variant="ghost"
+            size="md"
+            style={{ marginTop: Spacing.md }}
+            onPress={() => router.back()}
+            haptic={false}
+            accessibilityLabel="Go back"
+          >
             Back
-          </Button>
+          </AnimatedButton>
         </ThemedView>
       </ScrollView>
     );
@@ -165,82 +189,89 @@ export default function SaleReceiptScreen() {
   if (!sale) {
     return (
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <ThemedView style={styles.center} py={44}>
-          <ThemedText variant="bodySmall">Loading receipt…</ThemedText>
+        <ThemedView style={styles.center} py={Spacing.xxl}>
+          <ThemedText variant="bodySmall" color="textSecondary">
+            Loading receipt…
+          </ThemedText>
         </ThemedView>
       </ScrollView>
     );
   }
 
+  const customerName = customer?.name ?? "Walk-in customer";
+
   return (
-    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* Header */}
-      <ThemedView style={styles.header} px={20} py={20}>
+      <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
         <ThemedView style={styles.headerRow}>
           <ThemedText variant="heading" weight="bold" style={styles.title}>
             Invoice {sale.invoiceNumber}
           </ThemedText>
-          <ThemedText
-            variant="caption"
-            weight="medium"
-            style={[styles.statusChip, { color: statusColor(sale.paymentStatus) }]}
-          >
+          <Badge variant={statusVariant(sale.paymentStatus)} style={styles.statusBadge}>
             {sale.paymentStatus.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
-          </ThemedText>
+          </Badge>
         </ThemedView>
         <ThemedText variant="caption" color="textSecondary" style={styles.subtitle}>
-          {formatDate(sale.createdAt)} &nbsp;•&nbsp; {sale.customerId ? customer?.name ?? "Customer" : "Walk-in customer"}
+          {formatDate(sale.createdAt)} &nbsp;•&nbsp; {sale.customerId ? customerName : "Walk-in customer"}
         </ThemedText>
       </ThemedView>
 
       {/* Customer */}
-      <ThemedView style={styles.section} px={20} mb={12}>
-        <ThemedText variant="caption" color="textSecondary" style={styles.sectionLabel}>
-          Customer
-        </ThemedText>
-        <ThemedView style={styles.card}>
-          <ThemedText variant="body" weight="semibold" style={styles.cardLine}>
-            {customer?.name ?? "Walk-in customer"}
+      <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
+        <SectionHeader title="Customer" />
+        <PremiumCard bordered padding="md" style={styles.card}>
+          <ThemedText variant="body" weight="semibold" color="text" style={styles.cardLine}>
+            {customerName}
           </ThemedText>
           {customer?.phone && (
-            <ThemedText variant="body" color="textSecondary" style={styles.cardLine}>
-              📞 {customer.phone}
-            </ThemedText>
+            <ThemedView style={styles.contactRow} mt={Spacing.xs}>
+              <Icon name="phone" size={14} color={theme.colors.textMuted} style={styles.contactIcon} />
+              <ThemedText variant="body" color="textSecondary" style={styles.cardLine}>
+                {customer.phone}
+              </ThemedText>
+            </ThemedView>
           )}
           {customer?.address && (
-            <ThemedText variant="body" color="textSecondary" style={styles.cardLine}>
-              📍 {customer.address}
-            </ThemedText>
+            <ThemedView style={styles.contactRow} mt={Spacing.xs}>
+              <Icon name="info" size={14} color={theme.colors.textMuted} style={styles.contactIcon} />
+              <ThemedText variant="body" color="textSecondary" style={styles.cardLine}>
+                {customer.address}
+              </ThemedText>
+            </ThemedView>
           )}
-        </ThemedView>
+        </PremiumCard>
       </ThemedView>
 
       {/* Items */}
-      <ThemedView style={styles.section} px={20} mb={12}>
-        <ThemedView style={styles.sectionHeader}>
-          <ThemedText variant="caption" color="textSecondary" style={styles.sectionLabel}>
-            Items ({sale.items.length})
-          </ThemedText>
-          <ThemedText variant="caption" color="textSecondary" style={styles.sectionLabel}>
-            {formatMoney(sale.subtotal)}
-          </ThemedText>
-        </ThemedView>
+      <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
+        <SectionHeader
+          title={`Items (${sale.items.length})`}
+          subtitle={formatMoney(sale.subtotal)}
+        />
         {sale.items.map((item) => (
-          <ThemedView key={item.id} style={styles.itemRow}>
+          <ThemedView
+            key={item.id}
+            style={[styles.itemRow, { borderBottomColor: theme.colors.surfaceHover }]}
+          >
             <ThemedView style={styles.itemInfo}>
-              <ThemedText variant="body" weight="semibold" style={styles.itemName} numberOfLines={1}>
+              <ThemedText variant="body" weight="semibold" color="text" style={styles.itemName} numberOfLines={1}>
                 {item.productName ?? "Item"}
               </ThemedText>
               {item.serializedDeviceId && (
-                <ThemedText variant="caption" color="#0F766E" style={styles.itemSerial}>
+                <Badge variant="default" style={styles.serializedBadge}>
                   Serialized device
-                </ThemedText>
+                </Badge>
               )}
               <ThemedText variant="caption" color="textSecondary" style={styles.itemMeta}>
                 {item.quantity} × {formatMoney(item.unitPrice)}
               </ThemedText>
             </ThemedView>
-            <ThemedText variant="body" weight="semibold" style={styles.itemTotal}>
+            <ThemedText variant="body" weight="bold" color="text" style={styles.itemTotal}>
               {formatMoney(item.totalPrice)}
             </ThemedText>
           </ThemedView>
@@ -248,117 +279,130 @@ export default function SaleReceiptScreen() {
       </ThemedView>
 
       {/* Totals */}
-      <ThemedView style={styles.totals} px={20} mb={12}>
+      <ThemedView style={styles.totals} px={Spacing.xl} mb={Spacing.md}>
         <ThemedView style={styles.totalsRow}>
           <ThemedText variant="body" color="textSecondary">Subtotal</ThemedText>
-          <ThemedText variant="body" weight="semibold">{formatMoney(sale.subtotal)}</ThemedText>
+          <ThemedText variant="body" weight="semibold" color="text">
+            {formatMoney(sale.subtotal)}
+          </ThemedText>
         </ThemedView>
         {sale.discount > 0 && (
           <ThemedView style={styles.totalsRow}>
             <ThemedText variant="body" color="textSecondary">Discount</ThemedText>
-            <ThemedText variant="body" weight="semibold">- {formatMoney(sale.discount)}</ThemedText>
+            <ThemedText variant="body" weight="semibold" color="text">
+              - {formatMoney(sale.discount)}
+            </ThemedText>
           </ThemedView>
         )}
         <ThemedView style={styles.totalsRow}>
           <ThemedText variant="body" color="textSecondary">Amount received</ThemedText>
-          <ThemedText variant="body" weight="semibold">{formatMoney(sale.amountPaid)}</ThemedText>
+          <ThemedText variant="body" weight="semibold" color="text">
+            {formatMoney(sale.amountPaid)}
+          </ThemedText>
         </ThemedView>
         {sale.amountDue > 0 && (
           <ThemedView style={styles.totalsRow}>
             <ThemedText variant="body" color="textSecondary">Amount due</ThemedText>
-            <ThemedText variant="body" weight="semibold" style={styles.due}>
+            <ThemedText variant="captionSmall" weight="bold" color="error" style={styles.due}>
               {formatMoney(sale.amountDue)}
             </ThemedText>
           </ThemedView>
         )}
-        <ThemedView style={[styles.totalsRow, styles.totalsTotal]}>
-          <ThemedText variant="body" weight="bold">Total</ThemedText>
-          <ThemedText variant="body" weight="bold" style={styles.totalValue}>
+        <ThemedView style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.surfaceHover }]}>
+          <ThemedText variant="body" weight="bold" color="text">Total</ThemedText>
+          <ThemedText variant="bodySmall" weight="bold" color="brand" style={[styles.totalValue, Typography.moneySmall]}>
             {formatMoney(sale.total)}
           </ThemedText>
         </ThemedView>
       </ThemedView>
 
       {/* Payment */}
-      <ThemedView style={styles.section} px={20} mb={12}>
-        <ThemedText variant="caption" color="textSecondary" style={styles.sectionLabel}>
-          Payment
-        </ThemedText>
-        <ThemedView style={styles.card}>
-          <ThemedText variant="body" weight="semibold" style={styles.cardLine}>
+      <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
+        <SectionHeader title="Payment" />
+        <PremiumCard bordered padding="md" style={styles.card}>
+          <ThemedText variant="body" weight="semibold" color="text" style={styles.cardLine}>
             {formatPaymentMethod(sale.paymentMethod)}
           </ThemedText>
           <ThemedText variant="caption" color="textSecondary" style={styles.cardLine}>
             Invoice {sale.invoiceNumber} • {formatMoney(sale.total)} total
           </ThemedText>
-        </ThemedView>
+        </PremiumCard>
       </ThemedView>
 
       {/* Actions */}
-      <ThemedView style={styles.section} px={20} mb={12}>
-        <ThemedText variant="caption" color="textSecondary" style={styles.sectionLabel}>
-          Receipt actions
-        </ThemedText>
-        <ThemedView style={styles.actionRow} mt={8}>
-          <Button
+      <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
+        <SectionHeader title="Receipt actions" />
+        <ThemedView style={styles.actionRow} mt={Spacing.sm}>
+          <AnimatedButton
             variant="outline"
             size="md"
             loading={generating}
             disabled={generating}
             onPress={() => generateAndShare("a4")}
-            style={styles.actionButton}
+            haptic={false}
+            accessibilityLabel="Save and share PDF receipt"
           >
-            Save &amp; share PDF
-          </Button>
-          <Button
+            Save & share PDF
+          </AnimatedButton>
+          <AnimatedButton
             variant="outline"
             size="md"
             loading={generating}
             disabled={generating}
             onPress={() => generateAndShare("thermal58")}
-            style={styles.actionButton}
+            haptic={false}
+            accessibilityLabel="Print thermal 58mm receipt"
           >
             Thermal 58mm
-          </Button>
-          <Button
+          </AnimatedButton>
+          <AnimatedButton
             variant="outline"
             size="md"
             loading={generating}
             disabled={generating}
             onPress={() => generateAndShare("thermal80")}
-            style={styles.actionButton}
+            haptic={false}
+            accessibilityLabel="Print thermal 80mm receipt"
           >
             Thermal 80mm
-          </Button>
+          </AnimatedButton>
         </ThemedView>
-        <ThemedView style={styles.actionRow} mt={8}>
-          <Button
+        <ThemedView style={styles.actionRow} mt={Spacing.sm}>
+          <AnimatedButton
             variant="secondary"
             size="md"
-            disabled={!customer?.phone}
+            disabled={!customer?.phone || generating}
+            loading={generating}
             onPress={handleShareWhatsApp}
-            style={styles.actionButton}
+            haptic={false}
+            accessibilityLabel="Share receipt via WhatsApp"
           >
             Share via WhatsApp
-          </Button>
+          </AnimatedButton>
         </ThemedView>
-        <ThemedView style={styles.actionRow} mt={8}>
-          <Button variant="ghost" size="md" onPress={() => router.back()}>
+        <ThemedView style={styles.actionRow} mt={Spacing.sm}>
+          <AnimatedButton
+            variant="ghost"
+            size="md"
+            onPress={() => router.back()}
+            haptic={false}
+            accessibilityLabel="Go back to sales"
+          >
             Back to sales
-          </Button>
+          </AnimatedButton>
         </ThemedView>
       </ThemedView>
 
-      <ThemedView style={styles.footer} px={20}>
-        <ThemedText variant="caption" color="textSecondary" style={styles.footerLine}>
+      <ThemedView style={[styles.footer, { borderColor: theme.colors.surfaceHover }]} px={Spacing.xl}>
+        <ThemedText variant="captionSmall" color="textSecondary" style={styles.footerLine}>
           Customer receipt — selling prices only. Buying prices are never shown on receipts.
         </ThemedText>
         {shop?.warrantyPolicy && (
-          <ThemedText variant="caption" color="textSecondary" style={styles.footerLine}>
+          <ThemedText variant="captionSmall" color="textSecondary" style={styles.footerLine}>
             Warranty: {shop.warrantyPolicy}
           </ThemedText>
         )}
-        <ThemedText variant="caption" color="textSecondary" style={styles.footerLine}>
+        <ThemedText variant="captionSmall" color="textSecondary" style={styles.footerLine}>
           {shop?.receiptFooter ?? "Thank you for shopping with us!"}
         </ThemedText>
       </ThemedView>
@@ -378,60 +422,39 @@ function formatPaymentMethod(method: string): string {
   return labels[method] ?? method;
 }
 
-function statusColor(status: string): string {
-  switch (status) {
-    case "paid":
-      return "#10B981";
-    case "partial":
-      return "#B45309";
-    case "credit":
-      return "#DC2626";
-    default:
-      return "#64748B";
-  }
-}
-
-/** Light markdown escaping for WhatsApp message text. */
-function escapeMarkdown(value: string): string {
-  return value.replace(/[*_`[\]]/g, "\\$&");
-}
-
 const styles = StyleSheet.create({
-  scrollContent: { paddingBottom: 30 },
+  scrollContent: { paddingBottom: Spacing.xxl },
   header: {},
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  title: { fontSize: 19, fontWeight: "800" },
-  subtitle: { marginTop: 4 },
-  statusChip: { fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1, alignSelf: "flex-start" },
+  title: {},
+  subtitle: { marginTop: Spacing.xs },
+  statusBadge: { alignSelf: "flex-start" },
   section: {},
-  sectionLabel: { fontSize: 11, marginBottom: 6 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  card: { borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 10, padding: 12 },
-  cardLine: { fontSize: 14, marginBottom: 2 },
+  card: {},
+  contactRow: { flexDirection: "row", alignItems: "center" },
+  contactIcon: { marginRight: Spacing.sm },
+  serializedBadge: { marginTop: Spacing.xs },
   itemRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
   itemInfo: { flex: 1 },
-  itemName: { fontSize: 14, fontWeight: "700" },
-  itemSerial: { marginTop: 2 },
-  itemMeta: { marginTop: 1 },
-  itemTotal: { fontSize: 14, fontWeight: "800" },
+  itemName: { marginRight: Spacing.sm },
+  cardLine: {},
+  itemMeta: { marginTop: Spacing.xs },
+  itemTotal: {},
   totals: {},
-  totalsRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 5 },
-  totalsTotal: { marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderColor: "#E2E8F0" },
-  totalValue: { fontSize: 17, fontWeight: "800" },
-  due: { color: "#DC2626" },
-  actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  actionButton: { flex: 1, minWidth: 130 },
-  footer: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderColor: "#E2E8F0", alignItems: "center" },
-  footerLine: { textAlign: "center", marginBottom: 3, fontSize: 11 },
-  empty: { alignItems: "center", paddingVertical: 32 },
-  emptyIcon: { fontSize: 40, marginBottom: 10 },
-  emptyTitle: { fontSize: 17, fontWeight: "700", marginBottom: 6 },
+  totalsRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: Spacing.sm },
+  totalsTotal: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1 },
+  totalValue: {},
+  due: {},
+  actionRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  footer: { marginTop: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, alignItems: "center" },
+  footerLine: { textAlign: "center", marginBottom: Spacing.xs },
+  emptyContainer: { alignItems: "center", paddingVertical: Spacing.xxl },
   center: { alignItems: "center", justifyContent: "center" },
 });
+

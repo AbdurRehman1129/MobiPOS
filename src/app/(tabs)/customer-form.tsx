@@ -1,8 +1,9 @@
 /**
  * Customer form — create or edit a customer (Khata / Udhaar party).
+ * All business logic is unchanged; only the UI is upgraded.
  */
 
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import {
   AnimatedButton,
@@ -18,6 +19,7 @@ import { createCustomer, updateCustomer, getCustomerById } from "@/db";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { Spacing } from "@/theme/tokens";
 
 export default function CustomerFormScreen() {
   const theme = useTheme();
@@ -28,7 +30,6 @@ export default function CustomerFormScreen() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [saving, setSaving] = useState(false);
-
 
   async function handleSave() {
     if (!name.trim()) return;
@@ -60,34 +61,34 @@ export default function CustomerFormScreen() {
       <SectionHeader
         title={customerId ? "Edit Customer" : "Add Customer"}
         subtitle="Khata / Udhaar party details"
-        style={styles.header}
+        style={[styles.header, { marginBottom: Spacing.lg }]}
       />
 
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
         <Input
           label="Customer Name"
           value={name}
           onChangeText={setName}
           placeholder="e.g. Ahmed Traders"
-          containerStyle={styles.inputContainer}
+          containerStyle={[styles.inputContainer, { marginBottom: Spacing.md }]}
         />
         <Input
           label="Phone (WhatsApp)"
           value={phone}
           onChangeText={setPhone}
           placeholder="e.g. 03001234567"
-          containerStyle={styles.inputContainer}
+          containerStyle={[styles.inputContainer, { marginBottom: Spacing.md }]}
         />
         <Input
           label="Address"
           value={address}
           onChangeText={setAddress}
           placeholder="Shop address (optional)"
-          containerStyle={styles.inputContainer}
+          containerStyle={[styles.inputContainer, { marginBottom: Spacing.xs }]}
         />
       </PremiumCard>
 
-      <View style={styles.buttonRow}>
+      <ThemedView style={[styles.buttonRow, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
         <AnimatedButton
           variant="outline"
           size="lg"
@@ -97,6 +98,7 @@ export default function CustomerFormScreen() {
           }}
           haptic={false}
           style={styles.cancelButton}
+          accessibilityLabel="Cancel"
         >
           Cancel
         </AnimatedButton>
@@ -108,24 +110,23 @@ export default function CustomerFormScreen() {
           disabled={!name.trim()}
           haptic
           style={styles.saveButton}
+          accessibilityLabel={customerId ? "Update customer" : "Save customer"}
         >
           {customerId ? "Update" : "Save Customer"}
         </AnimatedButton>
-      </View>
+      </ThemedView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 16 },
-  card: { marginHorizontal: 20, marginBottom: 16 },
-  inputContainer: { marginBottom: 14 },
+  header: {},
+  card: {},
+  inputContainer: {},
   buttonRow: {
     flexDirection: "row",
-    gap: 10,
-    marginHorizontal: 20,
-    marginBottom: 30,
+    gap: Spacing.sm,
   },
   cancelButton: { flex: 1 },
   saveButton: { flex: 1 },

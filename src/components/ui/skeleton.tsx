@@ -3,11 +3,11 @@
  * while content fetches. Uses Reanimated for a smooth pulse.
  */
 
-import { StyleSheet, View, type ViewProps } from "react-native";
+import { StyleSheet, type ViewProps } from "react-native";
 import Animated, { useAnimatedStyle, withRepeat, withTiming } from "react-native-reanimated";
 
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius } from "@/theme/tokens";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export interface SkeletonProps extends ViewProps {
   width?: number | string;
@@ -15,7 +15,7 @@ export interface SkeletonProps extends ViewProps {
   borderRadius?: number;
 }
 
-export function Skeleton({ width, height = 16, borderRadius = 6, style, ...otherProps }: SkeletonProps) {
+export function Skeleton({ width, height = Spacing.lg, borderRadius = BorderRadius.sm, style, ...otherProps }: SkeletonProps) {
   const theme = useTheme();
 
   const animatedStyle = useAnimatedStyle(() => ({

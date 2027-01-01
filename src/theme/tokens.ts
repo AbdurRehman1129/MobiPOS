@@ -51,18 +51,18 @@ export const Colors = {
 export type ColorName = keyof typeof Colors.brand | keyof typeof Colors.slate;
 
 /**
- * Typography scale. Values are fontSize/lineHeight/letterWeight pairs.
+ * Typography scale — modular, distinguishable steps.
+ * Screen title (h1) > section title (h2) > subsection (h3) > body > caption.
+ * Money uses tabular numerals so columns align.
  */
 export const Typography = {
-  display: { fontSize: 32, lineHeight: 40, fontWeight: "800" as const, letterSpacing: -0.5 },
-  h1: { fontSize: 26, lineHeight: 32, fontWeight: "800" as const, letterSpacing: -0.5 },
-  h2: { fontSize: 22, lineHeight: 28, fontWeight: "700" as const, letterSpacing: -0.2 },
-  h3: { fontSize: 18, lineHeight: 24, fontWeight: "700" as const },
-  h4: { fontSize: 16, lineHeight: 22, fontWeight: "600" as const },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: "500" as const },
-  bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: "500" as const },
+  display: { fontSize: 30, lineHeight: 36, fontWeight: "800" as const, letterSpacing: -0.5 },
+  h1: { fontSize: 22, lineHeight: 28, fontWeight: "700" as const, letterSpacing: -0.2 },
+  h2: { fontSize: 18, lineHeight: 24, fontWeight: "600" as const },
+  h3: { fontSize: 15, lineHeight: 20, fontWeight: "600" as const },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: "500" as const },
   bodySmall: { fontSize: 14, lineHeight: 20, fontWeight: "500" as const },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: 0.5 },
+  label: { fontSize: 12, lineHeight: 16, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: 0.5 },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" as const },
   captionSmall: { fontSize: 11, lineHeight: 14, fontWeight: "500" as const },
   money: { fontSize: 20, lineHeight: 24, fontWeight: "800" as const, letterSpacing: -0.5 },
@@ -85,7 +85,7 @@ export const Spacing = {
 } as const;
 
 /**
- * Border radius scale.
+ * Border radius scale — modest, never pill-everything.
  */
 export const BorderRadius = {
   sm: 6,
@@ -135,16 +135,13 @@ export const Elevation = {
  * Animation timings and spring configs for Reanimated.
  */
 export const Motion = {
-  // Durations (ms)
   durationInstant: 0,
   durationFast: 150,
   durationNormal: 250,
   durationSlow: 400,
-  // Spring configs
   springGentle: { damping: 22, stiffness: 180, mass: 1 },
   springQuick: { damping: 18, stiffness: 220, mass: 1 },
   springBouncy: { damping: 14, stiffness: 260, mass: 1 },
-  // Easing presets
   easeOut: [0.25, 0.8, 0.25, 1],
   easeInOut: [0.4, 0, 0.2, 1],
 } as const;
@@ -159,3 +156,42 @@ export const ZIndex = {
   overlay: 1100,
   toast: 1200,
 } as const;
+
+/**
+ * Professional monochrome icon symbols (Unicode text — no native SVG dependency).
+ * Used by the Icon component. These are text symbols, not pictographic emoji.
+ * For actions without a clean text symbol (search, user, lock, etc.), pair the
+ * symbol with a visible text label rather than using a standalone emoji icon.
+ */
+export const Icons = {
+  check: "✓",
+  cross: "✕",
+  chevronRight: "›",
+  chevronDown: "˅",
+  chevronUp: "˄",
+  arrowRight: "→",
+  arrowLeft: "←",
+  arrowUp: "↑",
+  arrowDown: "↓",
+  plus: "+",
+  minus: "−",
+  menu: "≡",
+  close: "✕",
+  rupee: "₨",
+  warning: "⚠",
+  info: "ℹ",
+  phone: "☎",
+  percent: "%",
+  refresh: "↻",
+  share: "↗",
+  star: "★",
+  dot: "•",
+  separator: "|",
+  barcode: "║",
+  cash: "₨",
+  mobile: "▭",
+  edit: "✎",
+  trash: "✕",
+} as const;
+
+export type IconName = keyof typeof Icons;

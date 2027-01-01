@@ -34,6 +34,7 @@ import {
   type ProductWithCategory,
 } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export default function ProductList() {
   const { user } = useAuth();
@@ -163,7 +164,7 @@ export default function ProductList() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <ThemedView style={styles.pageHeader} px={20} py={20}>
+      <ThemedView style={styles.pageHeader} px={Spacing.xl} py={Spacing.xl}>
         <SectionHeader
           title="Products"
           subtitle={`${filtered.length} product${filtered.length !== 1 ? "s" : ""}`}
@@ -206,7 +207,6 @@ export default function ProductList() {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <EmptyState
-            icon="📦"
             title="No products found"
             subtitle={query ? "Try adjusting your search or filters." : "Add your first product to get started."}
             actionLabel="Add product"
@@ -237,19 +237,19 @@ export default function ProductList() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   pageHeader: {},
-  searchContainer: { marginHorizontal: 20, marginBottom: 12 },
+  searchContainer: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   searchField: {},
-  chips: { flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 12 },
-  listContent: { paddingHorizontal: 20, paddingBottom: 100 },
+  chips: { flexDirection: "row", gap: Spacing.sm, flexWrap: "wrap", marginBottom: Spacing.md },
+  listContent: { paddingHorizontal: Spacing.xl, paddingBottom: 100 },
   fabContainer: {
     position: "absolute",
-    right: 20,
-    bottom: 24,
+    right: Spacing.xl,
+    bottom: Spacing.xxl,
   },
   fab: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: BorderRadius.full,
     alignItems: "center",
     justifyContent: "center",
   },

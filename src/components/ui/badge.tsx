@@ -1,6 +1,12 @@
-import { StyleSheet, Text, View, type ViewProps } from "react-native";
+/**
+ * Badge — small status label. Token-driven type and spacing; never pill-everything.
+ */
+
+import { StyleSheet, View, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
+import { ThemedText } from "@/components/ui/themed-text";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export type BadgeProps = ViewProps & {
   variant?: "default" | "success" | "warning" | "error" | "brand";
@@ -12,47 +18,46 @@ export function Badge({ variant = "default", style, children, ...otherProps }: B
   const configs: Record<string, { backgroundColor: string; color: string }> = {
     default: {
       backgroundColor: theme.colors.surfaceElevated,
-      color: theme.colors.textSecondary,
+      color: "textSecondary",
     },
     success: {
       backgroundColor: theme.colors.successLight,
-      color: theme.colors.success,
+      color: "success",
     },
     warning: {
       backgroundColor: theme.colors.warningLight,
-      color: theme.colors.warning,
+      color: "warning",
     },
     error: {
       backgroundColor: theme.colors.errorLight,
-      color: theme.colors.error,
+      color: "error",
     },
     brand: {
       backgroundColor: theme.colors.brandSurface,
-      color: theme.colors.brandText,
+      color: "brandText",
     },
   };
 
   const config = configs[variant];
 
   return (
-    <View style={[styles.container, config, style]} {...otherProps}>
-      <Text style={[styles.text, { color: config.color }]}>{children}</Text>
+    <View style={[badgeStyles.container, config, style]} {...otherProps}>
+      <ThemedText variant="label" weight="medium" color={config.color} style={badgeStyles.text}>
+        {children}
+      </ThemedText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const badgeStyles = StyleSheet.create({
   container: {
-    borderRadius: 9999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
     alignItems: "center",
     justifyContent: "center",
   },
   text: {
-    fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    textAlign: "center",
   },
 });

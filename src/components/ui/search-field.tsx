@@ -2,12 +2,13 @@
  * SearchField — animated search input with clear button and optional icon.
  */
 
-import { Pressable, StyleSheet, Text, View, type TextInputProps, type ViewProps } from "react-native";
+import { Pressable, StyleSheet, View, type TextInputProps, type ViewProps } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Motion } from "@/theme/tokens";
+import { BorderRadius, Motion, Spacing } from "@/theme/tokens";
 
 export interface SearchFieldProps extends TextInputProps {
   label?: string;
@@ -66,9 +67,11 @@ export function SearchField({
           {hasValue && onClear && (
             <Pressable
               onPress={onClear}
+              hitSlop={8}
+              accessibilityLabel="Clear"
               style={[searchStyles.clearButton, { backgroundColor: theme.colors.surfaceElevated }]}
             >
-              <Text style={[searchStyles.clearText, { color: theme.colors.textSecondary }]}>✕</Text>
+              <Icon name="cross" size={16} color={theme.colors.textSecondary} />
             </Pressable>
           )}
         </Animated.View>
@@ -88,9 +91,11 @@ export function SearchField({
           {hasValue && onClear && (
             <Pressable
               onPress={onClear}
+              hitSlop={8}
+              accessibilityLabel="Clear"
               style={[searchStyles.clearButton, { backgroundColor: theme.colors.surfaceElevated }]}
             >
-              <Text style={[searchStyles.clearText, { color: theme.colors.textSecondary }]}>✕</Text>
+              <Icon name="cross" size={16} color={theme.colors.textSecondary} />
             </Pressable>
           )}
         </Animated.View>
@@ -111,10 +116,9 @@ const searchStyles = StyleSheet.create({
   },
   inputContainer: { flex: 1 },
   clearButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 10,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.sm,
     justifyContent: "center",
     alignItems: "center",
   },
-  clearText: { fontSize: 14, fontWeight: "700" },
 });

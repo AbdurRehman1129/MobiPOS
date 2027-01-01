@@ -13,23 +13,14 @@ import { Slot } from "expo-router";
 import { getDatabase } from "@/db/connection";
 import { migrate, seedDefaultData, SCHEMA_VERSION } from "@/db/migrations";
 import { Spinner } from "@/components/ui/spinner";
+import { useTheme } from "@/hooks/use-theme";
 
 StatusBar.setBarStyle("light-content");
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0F172A",
-  },
-  content: {
-    flex: 1,
-  },
-  splash: {
-    flex: 1,
-    backgroundColor: "#0F172A",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  container: { flex: 1 },
+  content: { flex: 1 },
+  splash: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
 
 /** Development-only diagnostics: verifies FK integrity, schema version, and DB health
@@ -55,6 +46,7 @@ async function logDbDiagnostics(): Promise<void> {
 }
 
 export default function RootLayout() {
+  const theme = useTheme();
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
@@ -82,12 +74,16 @@ export default function RootLayout() {
 
   // While bootstrapping, show a splash screen.
   if (initializing) {
-    return <View style={styles.splash}><Spinner size="lg" /></View>;
+    return (
+      <View style={[styles.splash, { backgroundColor: theme.colors.background }]}>
+        <Spinner size="lg" />
+      </View>
+    );
   }
 
   return (
     <SQLiteProvider databaseName="mobipos.db">
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <View style={styles.content}>
           <Slot />
         </View>

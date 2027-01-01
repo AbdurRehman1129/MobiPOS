@@ -20,14 +20,17 @@ import {
   ThemedView,
 } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
 import { formatMoney } from "@/types";
 import { listRecentStockMovements, type StockMovementWithProduct } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
+import { BorderRadius, Spacing, Typography } from "@/theme/tokens";
 
 export default function Inventory() {
   const { user } = useAuth();
   const router = useRouter();
   const isAdmin = user?.role === "admin";
+  const theme = useTheme();
 
   const { products, loadProducts, loadCategories } = useInventoryStore();
 
@@ -62,45 +65,45 @@ export default function Inventory() {
     <ThemedView style={styles.container} flex={1} bg="background">
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <ThemedView style={styles.header} px={20} py={20}>
-          <ThemedText variant="heading" weight="bold" color="text" style={styles.title}>
+        <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
+          <ThemedText variant="title" weight="bold" color="text" style={styles.title}>
             Inventory
           </ThemedText>
-          <ThemedText variant="caption" color="textSecondary" style={styles.subtitle}>
+          <ThemedText variant="captionSmall" color="textSecondary" style={styles.subtitle}>
             Track stock, categories, and product movement
           </ThemedText>
         </ThemedView>
 
         {/* Stat cards */}
-        <ThemedView style={styles.stats} px={20}>
-          <StatCard label="Total products" value={products.length} variant="brand" icon="📦" />
+        <ThemedView style={styles.stats} px={Spacing.xl}>
+          <StatCard label="Total products" value={products.length} variant="brand" />
           <StatCard
             label="Low stock"
             value={lowStockCount}
             variant={lowStockCount > 0 ? "warning" : "success"}
-            icon="⚠️"
+            icon="warning"
           />
           <StatCard
             label="Out of stock"
             value={outOfStockCount}
             variant={outOfStockCount > 0 ? "error" : "success"}
-            icon="📭"
+            icon="cross"
           />
-          <StatCard label="Stock value" value={formatMoney(totalStockValue)} variant="brand" icon="💰" />
+          <StatCard label="Stock value" value={formatMoney(totalStockValue)} variant="brand" icon="cash" />
         </ThemedView>
 
         {/* Quick actions */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <SectionHeader title="Quick actions" subtitle="Speed up your daily workflow" />
-          <ThemedView style={styles.actionsGrid} mt={8}>
+          <ThemedView style={styles.actionsGrid} mt={Spacing.sm}>
             <QuickAction
               label="Categories"
-              icon="📦"
+              icon="menu"
               onPress={() => router.push("/(tabs)/category-list")}
             />
             <QuickAction
               label="Products"
-              icon="📱"
+              icon="barcode"
               onPress={() => router.push("/(tabs)/product-list")}
             />
             <QuickAction
@@ -113,7 +116,7 @@ export default function Inventory() {
         </ThemedView>
 
         {/* Needs attention */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <SectionHeader
             title="Needs attention"
             subtitle={
@@ -124,7 +127,7 @@ export default function Inventory() {
           />
           {attention.length === 0 ? (
             <EmptyState
-              icon="✅"
+              icon="check"
               title="All stocked up"
               subtitle="No products are running low."
               style={styles.emptyState}
@@ -141,12 +144,15 @@ export default function Inventory() {
                   onPress={() =>
                     router.push({ pathname: "/(tabs)/product-detail", params: { id: item.id } })
                   }
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${item.name}`}
                 >
                   <PremiumCard bordered padding="md" style={styles.attentionCard}>
                     <ThemedView style={styles.attentionRow}>
                       <ThemedView style={styles.attentionInfo}>
                         <ThemedText
-                          variant="body"
+                          variant="bodySmall"
                           weight="semibold"
                           color="text"
                           style={styles.attentionName}
@@ -160,15 +166,15 @@ export default function Inventory() {
                       </ThemedView>
                       <ThemedView style={styles.attentionStock}>
                         <ThemedText
-                          variant="body"
+                          variant="bodySmall"
                           weight="bold"
                           color="text"
-                          style={styles.attentionCount}
+                          style={[styles.attentionCount, Typography.moneySmall]}
                         >
                           {item.stockQuantity}
                         </ThemedText>
                         <ThemedText
-                          variant="caption"
+                          variant="captionSmall"
                           color={item.isOutOfStock ? "error" : "warning"}
                           style={styles.attentionLabel}
                         >
@@ -184,7 +190,7 @@ export default function Inventory() {
         </ThemedView>
 
         {/* Recent movements */}
-        <ThemedView style={styles.section} px={20} mb={40}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.xl}>
           <SectionHeader
             title="Recent movements"
             subtitle={
@@ -196,12 +202,12 @@ export default function Inventory() {
           {loadingMovements ? (
             <View style={styles.skeletonSection}>
               {[0, 1, 2].map((i) => (
-                <Skeleton key={i} width="100%" height={56} borderRadius={10} />
+                <Skeleton key={i} width="100%" height={56} borderRadius={BorderRadius.md} />
               ))}
             </View>
           ) : movements.length === 0 ? (
             <EmptyState
-              icon="📭"
+              icon="info"
               title="No recent movements"
               subtitle="Stock movements will appear here."
               style={styles.emptyState}
@@ -214,8 +220,8 @@ export default function Inventory() {
               contentContainerStyle={styles.movementsList}
               scrollEnabled={false}
               renderItem={({ item }) => (
-                <View style={styles.movementRow}>
-                  <ThemedText variant="body" color="text" style={styles.movementProduct}>
+                <View style={[styles.movementRow, { borderBottomColor: theme.colors.surfaceElevated }]}>
+                  <ThemedText variant="bodySmall" color="text" style={styles.movementProduct}>
                     {item.productName || "Unknown product"}
                   </ThemedText>
                   <ThemedView style={styles.movementMeta}>
@@ -238,24 +244,21 @@ export default function Inventory() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { paddingBottom: 20 },
+  scrollContent: { paddingBottom: Spacing.xl },
   header: {},
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-  },
-  subtitle: { marginTop: 4 },
-  stats: { marginBottom: 22, flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  section: { marginBottom: 20 },
+  title: {},
+  subtitle: { marginTop: Spacing.xs },
+  stats: { marginBottom: Spacing.xl, flexDirection: "row", gap: Spacing.sm, flexWrap: "wrap" },
+  section: {},
   actionsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
-    marginTop: 8,
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
   },
-  attentionList: { paddingBottom: 8 },
-  movementsList: { paddingBottom: 8 },
-  attentionCard: { marginBottom: 8 },
+  attentionList: { paddingBottom: Spacing.sm },
+  movementsList: { paddingBottom: Spacing.sm },
+  attentionCard: { marginBottom: Spacing.sm },
   attentionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -263,48 +266,44 @@ const styles = StyleSheet.create({
   },
   attentionInfo: { flex: 1 },
   attentionName: {
-    fontSize: 14,
-    fontWeight: "700",
-    marginBottom: 2,
+    marginBottom: Spacing.xs,
   },
   attentionMeta: {},
   attentionStock: { alignItems: "flex-end" },
   attentionCount: {
-    fontSize: 16,
-    fontWeight: "700",
+    ...Typography.moneySmall,
   },
-  attentionLabel: { textTransform: "uppercase", fontSize: 10 },
+  attentionLabel: {},
   emptyState: {
     alignItems: "center",
-    paddingVertical: 24,
+    paddingVertical: Spacing.xxl,
   },
   skeletonSection: {
-    gap: 10,
-    marginBottom: 20,
+    gap: Spacing.sm,
+    marginBottom: Spacing.xl,
   },
   movementRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 20,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
-  movementProduct: { flex: 1, fontSize: 14 },
-  movementMeta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  movementProduct: { flex: 1 },
+  movementMeta: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   movementQty: {},
-  badge: { marginLeft: 8 },
+  badge: { marginLeft: Spacing.sm },
   quickAction: {
     flex: 1,
     minWidth: 82,
-    paddingHorizontal: 4,
+    paddingHorizontal: Spacing.xs,
     alignItems: "center",
-    paddingVertical: 14,
+    paddingVertical: Spacing.md,
   },
-  quickActionIcon: { marginBottom: 6 },
-  quickActionLabel: { textAlign: "center", fontSize: 12 },
-  quickActionLabelDisabled: { color: "#94A3B8" },
+  quickActionIcon: { marginBottom: Spacing.sm },
+  quickActionLabel: { textAlign: "center" },
+  quickActionLabelDisabled: { color: "textMuted" },
 });
 
 function QuickAction({

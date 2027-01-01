@@ -8,10 +8,11 @@ import { Image } from "expo-image";
 
 import { Badge } from "@/components/ui/badge";
 import { AnimatedButton } from "@/components/ui/animated-button";
+import { Icon } from "@/components/ui/icon";
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Typography } from "@/theme/tokens";
+import { BorderRadius, Spacing, Typography } from "@/theme/tokens";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import type { ProductWithCategory } from "@/db";
@@ -37,7 +38,10 @@ export function ProductCard({
   const lowStock = !outOfStock && product.stockQuantity <= product.minStockAlert;
   const status = stockStatus ?? (outOfStock ? "out_of_stock" : lowStock ? "low_stock" : "in_stock");
 
-  const statusConfig: Record<string, { label: string; variant: string }> = {
+  const statusConfig: Record<
+    string,
+    { label: string; variant: "default" | "success" | "warning" | "error" | "brand" }
+  > = {
     in_stock: { label: "In stock", variant: "success" },
     low_stock: { label: `Low (${product.stockQuantity})`, variant: "warning" },
     out_of_stock: { label: "Out of stock", variant: "error" },
@@ -61,18 +65,16 @@ export function ProductCard({
           />
         ) : (
           <ThemedView style={[cardStyles.thumbPlaceholder, { backgroundColor: theme.colors.surfaceElevated }]}>
-            <ThemedText variant="body" style={cardStyles.thumbEmoji}>
-              {product.categoryName?.toLowerCase().includes("mobile") ? "📱" : "📦"}
-            </ThemedText>
+            <Icon name="mobile" size={28} color={theme.colors.textMuted} />
           </ThemedView>
         )}
-        <Badge variant={statusInfo.variant === "success" ? "success" : statusInfo.variant === "warning" ? "warning" : "error"} style={cardStyles.statusBadge}>
+        <Badge variant={statusInfo.variant} style={cardStyles.statusBadge}>
           {statusInfo.label}
         </Badge>
       </ThemedView>
 
       <ThemedView style={cardStyles.body}>
-        <ThemedText variant="body" weight="semibold" style={cardStyles.name} numberOfLines={2}>
+        <ThemedText variant="body" weight="bold" style={cardStyles.name} numberOfLines={2}>
           {product.name}
         </ThemedText>
         {product.brand || product.model ? (
@@ -81,7 +83,7 @@ export function ProductCard({
           </ThemedText>
         ) : null}
         <ThemedView style={cardStyles.priceRow}>
-          <ThemedText variant="body" weight="bold" style={[cardStyles.price, { color: theme.colors.brandDark }]}>
+          <ThemedText variant="bodySmall" weight="bold" style={[cardStyles.price, { color: theme.colors.brandDark }]}>
             {formatMoney(product.sellingPrice)}
           </ThemedText>
           {showActions && !outOfStock && (
@@ -136,24 +138,21 @@ const cardStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  thumbEmoji: { fontSize: 28 },
   statusBadge: {
     position: "absolute",
-    bottom: 8,
-    left: 8,
+    bottom: Spacing.sm,
+    left: Spacing.sm,
   },
   body: {
     flex: 1,
-    padding: 12,
+    padding: Spacing.md,
     justifyContent: "center",
   },
   name: {
-    fontSize: 15,
-    fontWeight: "700",
-    marginBottom: 4,
+    marginBottom: Spacing.xs,
     lineHeight: 20,
   },
-  meta: { marginBottom: 8 },
+  meta: { marginBottom: Spacing.sm },
   priceRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -163,10 +162,10 @@ const cardStyles = StyleSheet.create({
     ...Typography.moneySmall,
   },
   addButton: {
-    minWidth: 32,
-    minHeight: 32,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
   },
-  pressHint: { width: 8 },
+  pressHint: { width: Spacing.sm },
 });

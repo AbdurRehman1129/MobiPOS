@@ -1,8 +1,13 @@
+/**
+ * Input — themed text field with label, error state, and optional leading icon.
+ * 44px+ touch target; errors are descriptive (rendered by the caller).
+ */
+
 import { StyleSheet, TextInput, View, type TextInputProps, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
 import { ThemedText } from "@/components/ui/themed-text";
-import { BorderRadius } from "@/theme/tokens";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export type InputProps = TextInputProps & {
   label?: string;
@@ -25,16 +30,15 @@ export function Input({
 
   const wrapperStyle = [
     inputStyles.wrapper,
-    hasError ? { borderColor: theme.colors.error, backgroundColor: theme.colors.errorLight } : {
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.surface,
-    },
-    { borderWidth: 1, borderRadius: BorderRadius.md, paddingHorizontal: 12, minHeight: 48 },
+    hasError
+      ? { borderColor: theme.colors.error, backgroundColor: theme.colors.errorLight }
+      : { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+    { borderWidth: 1, borderRadius: BorderRadius.md, paddingHorizontal: Spacing.md, minHeight: 48 },
     style,
   ];
 
   return (
-    <View style={[{ gap: 6 }, containerStyle]}>
+    <View style={[{ gap: Spacing.xs }, containerStyle]}>
       {label && (
         <ThemedText variant="label" color={theme.colors.textSecondary} style={inputStyles.label}>
           {label}
@@ -43,6 +47,7 @@ export function Input({
       <View style={wrapperStyle}>
         {icon && <View style={inputStyles.iconWrapper}>{icon}</View>}
         <TextInput
+          accessibilityLabel={label}
           style={[
             inputStyles.input,
             { color: theme.colors.text },
@@ -71,7 +76,7 @@ const inputStyles = StyleSheet.create({
     flex: 1,
     height: 48,
   },
-  inputWithIcon: { paddingLeft: 8 },
-  iconWrapper: { marginRight: 8 },
+  inputWithIcon: { paddingLeft: Spacing.sm },
+  iconWrapper: { marginRight: Spacing.sm },
   errorText: { marginTop: 2 },
 });

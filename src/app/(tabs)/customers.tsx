@@ -1,13 +1,15 @@
 /**
  * Customers screen — Khata / Udhaar ledger.
  * Lists all customers with outstanding balances and quick actions.
+ * All business logic is unchanged; only the UI is upgraded.
  */
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import {
   AnimatedButton,
   EmptyState,
+  Icon,
   SectionHeader,
   ThemedText,
   ThemedView,
@@ -24,6 +26,7 @@ import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { Spacing, BorderRadius, Typography } from "@/theme/tokens";
 
 export default function CustomersScreen() {
   const theme = useTheme();
@@ -62,13 +65,20 @@ export default function CustomersScreen() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Customers" subtitle="Khata / Udhaar ledger" style={styles.header} />
+      <SectionHeader
+        title="Customers"
+        subtitle="Khata / Udhaar ledger"
+        style={[styles.header, { marginBottom: Spacing.md }]}
+      />
 
       <SearchField
         placeholder="Search customers by name or phone…"
         value={query}
         onChangeText={handleSearch}
-        containerStyle={styles.searchContainer}
+        containerStyle={[
+          styles.searchContainer,
+          { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
+        ]}
       />
 
       {loading || customers === undefined ? (
@@ -79,24 +89,30 @@ export default function CustomersScreen() {
         </ThemedView>
       ) : customers.length === 0 ? (
         <EmptyState
+          icon="phone"
           title={query ? "No customers found" : "No customers yet"}
-          subtitle={query
-            ? "Try adjusting your search"
-            : "Add your first customer to start tracking Khata / Udhaar."}
+          subtitle={
+            query
+              ? "Try adjusting your search"
+              : "Add your first customer to start tracking Khata / Udhaar."
+          }
           actionLabel={query ? undefined : "Add Customer"}
           onActionPress={handleAddCustomer}
         />
       ) : (
-        <View style={styles.listContainer}>
+        <ThemedView style={[styles.listContainer, { paddingHorizontal: Spacing.xl }]}>
           {customers.map((customer) => {
             const balance = customer.outstandingBalance;
             return (
               <Pressable
                 key={customer.id}
                 onPress={() => handleViewCustomer(customer)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Customer ${customer.name}${balance > 0 ? ", balance due " + formatMoney(balance) : ""}`}
                 style={styles.customerRow}
               >
-                <ThemedView style={styles.rowContent} bg="surface">
+                <ThemedView style={[styles.rowContent, { borderColor: theme.colors.surfaceHover }]} bg="surface">
                   <ThemedView style={styles.rowLeft}>
                     <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
                       {customer.name}
@@ -109,10 +125,10 @@ export default function CustomersScreen() {
                   </ThemedView>
                   <ThemedView style={styles.rowRight}>
                     <ThemedText
-                      variant="body"
+                      variant="bodySmall"
                       weight="bold"
                       color={balance > 0 ? theme.colors.error : theme.colors.textSecondary}
-                      style={[styles.rowBalance, balance > 0 ? styles.balanceDue : styles.balanceClear]}
+                      style={[styles.rowBalance, Typography.moneySmall, balance > 0 ? styles.balanceDue : styles.balanceClear]}
                     >
                       {balance > 0 ? formatMoney(balance) : "—"}
                     </ThemedText>
@@ -120,46 +136,47 @@ export default function CustomersScreen() {
                       {balance > 0 ? "Due" : "Clear"}
                     </ThemedText>
                   </ThemedView>
+                  <Icon name="chevronRight" size={16} color={theme.colors.textMuted} style={styles.rowChevron} />
                 </ThemedView>
               </Pressable>
             );
           })}
-        </View>
+        </ThemedView>
       )}
 
-      <View style={styles.fabContainer}>
+      <ThemedView style={[styles.fabContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
         <AnimatedButton variant="primary" size="lg" onPress={handleAddCustomer} haptic>
           + Add Customer
         </AnimatedButton>
-      </View>
+      </ThemedView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
-  searchContainer: { marginHorizontal: 20, marginBottom: 12 },
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  header: {},
+  searchContainer: {},
+  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
   emptyText: { textAlign: "center" },
-  listContainer: { paddingHorizontal: 20 },
-  customerRow: { marginBottom: 8 },
+  listContainer: {},
+  customerRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   rowLeft: { flex: 1 },
-  rowName: { fontSize: 15, marginBottom: 2 },
-  rowPhone: { fontSize: 13 },
+  rowName: {},
+  rowPhone: {},
   rowRight: { alignItems: "flex-end" },
-  rowBalance: { fontSize: 16 },
-  rowBalanceLabel: { fontSize: 10, marginTop: 2 },
-  balanceDue: { marginTop: 2 },
-  balanceClear: { marginTop: 2 },
-  fabContainer: { marginHorizontal: 20, marginBottom: 30 },
+  rowBalance: {},
+  rowBalanceLabel: {},
+  balanceDue: { marginTop: Spacing.xs },
+  balanceClear: { marginTop: Spacing.xs },
+  rowChevron: {},
+  fabContainer: {},
 });

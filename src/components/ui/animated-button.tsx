@@ -1,12 +1,14 @@
 /**
  * AnimatedButton — premium pressable button with Reanimated spring feedback
  * and optional haptics. Use this for all primary CTAs across the app.
+ * Minimum 44×44px touch target (md/lg by minHeight, sm via hitSlop).
  */
 
-import { Pressable, StyleSheet, Text, type ViewProps } from "react-native";
+import { Pressable, StyleSheet, type ViewProps } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { useTheme } from "@/hooks/use-theme";
+import { ThemedText } from "@/components/ui/themed-text";
 import { BorderRadius, Motion } from "@/theme/tokens";
 import { hapticsLight } from "@/lib/haptics";
 
@@ -33,7 +35,7 @@ const SIZE_CONFIG: Record<
 
 const VARIANT_STYLES: Record<string, (theme: ReturnType<typeof useTheme>) => object> = {
   primary: (theme) => ({ backgroundColor: theme.colors.brand }),
-  secondary: (theme) => ({ backgroundColor: theme.colors.success }),
+  secondary: (theme) => ({ backgroundColor: theme.colors.surfaceElevated }),
   outline: (theme) => ({
     backgroundColor: "transparent",
     borderWidth: 1.5,
@@ -81,7 +83,7 @@ export function AnimatedButton({
   const labelColor = (() => {
     if (disabled) return theme.colors.textMuted;
     if (variant === "outline" || variant === "ghost") return theme.colors.brand;
-    return theme.name === "dark" && variant === "primary" ? "#042F2E" : theme.colors.inverse;
+    return theme.colors.inverse;
   })();
 
   const sizeConfig = SIZE_CONFIG[size];
@@ -89,12 +91,18 @@ export function AnimatedButton({
     ? VARIANT_STYLES[variant](theme)
     : VARIANT_STYLES.primary(theme);
 
+  const accessibilityLabel =
+    typeof children === "string" ? children : undefined;
+
   return (
     <AnimatedPressable
       disabled={disabled || loading}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       onPress={handlePress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={[
         buttonStyles.container,
         sizeConfig,
@@ -108,17 +116,13 @@ export function AnimatedButton({
       {!loading && typeof children !== "string" && typeof children !== "number" ? (
         children
       ) : (
-        <Text
-          style={[
-            buttonStyles.label,
-            {
-              color: loading ? theme.colors.textMuted : labelColor,
-              fontSize: size === "sm" ? 12 : size === "md" ? 14 : 15,
-            },
-          ]}
+        <ThemedText
+          variant="bodySmall"
+          weight="semibold"
+          color={loading ? theme.colors.textMuted : labelColor}
         >
           {loading ? "Loading…" : children}
-        </Text>
+        </ThemedText>
       )}
     </AnimatedPressable>
   );
@@ -132,5 +136,5 @@ const buttonStyles = StyleSheet.create({
     overflow: "hidden",
   },
   disabled: { opacity: 0.5 },
-  label: { textAlign: "center", fontWeight: "700" },
+  label: { textAlign: "center" },
 });

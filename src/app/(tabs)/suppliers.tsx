@@ -1,12 +1,16 @@
 /**
  * Suppliers screen — parties we buy inventory from.
+ * Lists all suppliers with phone and contact person. Business logic unchanged;
+ * only the UI is upgraded.
  */
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   AnimatedButton,
   EmptyState,
+  Icon,
   SectionHeader,
   ThemedText,
   ThemedView,
@@ -21,7 +25,7 @@ import {
 } from "@/db";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 export default function SuppliersScreen() {
   const theme = useTheme();
@@ -44,28 +48,35 @@ export default function SuppliersScreen() {
     return () => { cancelled = true; };
   }, [query]);
 
-  async function handleAddSupplier() {
+  const handleAddSupplier = useCallback(() => {
     hapticsLight();
     router.push("/supplier-form");
-  }
+  }, [router]);
 
-  async function handleViewSupplier(supplier: Supplier) {
+  const handleViewSupplier = useCallback((supplier: Supplier) => {
     hapticsLight();
-  }
+  }, []);
 
-  async function handleSearch(value: string) {
+  const handleSearch = useCallback((value: string) => {
     setQuery(value);
-  }
+  }, []);
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Suppliers" subtitle="Inventory suppliers & vendors" style={styles.header} />
+      <SectionHeader
+        title="Suppliers"
+        subtitle="Inventory suppliers & vendors"
+        style={[styles.header, { marginBottom: Spacing.md }]}
+      />
 
       <SearchField
         placeholder="Search suppliers by name or phone…"
         value={query}
         onChangeText={handleSearch}
-        containerStyle={styles.searchContainer}
+        containerStyle={[
+          styles.searchContainer,
+          { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
+        ]}
       />
 
       {loading || suppliers === undefined ? (
@@ -76,6 +87,7 @@ export default function SuppliersScreen() {
         </ThemedView>
       ) : suppliers.length === 0 ? (
         <EmptyState
+          icon="info"
           title={query ? "No suppliers found" : "No suppliers yet"}
           subtitle={query
             ? "Try adjusting your search"
@@ -89,22 +101,31 @@ export default function SuppliersScreen() {
             <Pressable
               key={supplier.id}
               onPress={() => handleViewSupplier(supplier)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`Supplier ${supplier.name}`}
               style={styles.supplierRow}
             >
-              <ThemedView style={styles.rowContent} bg="surface">
+              <ThemedView style={[styles.rowContent, { borderColor: theme.colors.surfaceHover }]} bg="surface">
                 <ThemedView style={styles.rowLeft}>
                   <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
                     {supplier.name}
                   </ThemedText>
                   {supplier.phone ? (
-                    <ThemedText variant="caption" color="textSecondary" style={styles.rowPhone}>
-                      {supplier.phone}
-                    </ThemedText>
+                    <ThemedView style={styles.contactRow}>
+                      <Icon name="phone" size={14} color={theme.colors.textMuted} />
+                      <ThemedText variant="caption" color="textSecondary" style={styles.rowPhone}>
+                        {supplier.phone}
+                      </ThemedText>
+                    </ThemedView>
                   ) : null}
                   {supplier.contactPerson ? (
-                    <ThemedText variant="caption" color="textMuted" style={styles.rowPhone}>
-                      👤 {supplier.contactPerson}
-                    </ThemedText>
+                    <ThemedView style={styles.contactRow}>
+                      <Icon name="info" size={14} color={theme.colors.textMuted} />
+                      <ThemedText variant="caption" color="textMuted" style={styles.rowPhone}>
+                        {supplier.contactPerson}
+                      </ThemedText>
+                    </ThemedView>
                   ) : null}
                 </ThemedView>
                 <ThemedView style={styles.rowRight}>
@@ -129,24 +150,24 @@ export default function SuppliersScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
-  searchContainer: { marginHorizontal: 20, marginBottom: 12 },
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  header: { marginBottom: Spacing.md },
+  searchContainer: {},
+  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
   emptyText: { textAlign: "center" },
-  listContainer: { paddingHorizontal: 20 },
-  supplierRow: { marginBottom: 8 },
+  listContainer: { paddingHorizontal: Spacing.xl },
+  supplierRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   rowLeft: { flex: 1 },
-  rowName: { fontSize: 15, marginBottom: 2 },
-  rowPhone: { fontSize: 13 },
+  rowName: {},
+  contactRow: { flexDirection: "row", alignItems: "center" },
+  rowPhone: {},
   rowRight: { alignItems: "flex-end" },
-  fabContainer: { marginHorizontal: 20, marginBottom: 30 },
+  fabContainer: { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl },
 });

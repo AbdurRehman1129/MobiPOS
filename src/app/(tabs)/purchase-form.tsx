@@ -1,13 +1,14 @@
 /**
  * Purchase form — record stock in from a supplier.
  * Selects products, quantities, and unit costs; increments stock atomically.
+ * Business logic unchanged; only the UI is upgraded.
  */
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   AnimatedButton,
-  Badge,
   EmptyState,
   PremiumCard,
   SectionHeader,
@@ -21,7 +22,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { formatMoney } from "@/types";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
 import {
   createPurchase,
   listProducts,
@@ -30,6 +30,7 @@ import {
   type ProductWithCategory,
   type Supplier,
 } from "@/db";
+import { Spacing, BorderRadius, Typography } from "@/theme/tokens";
 
 interface CartItem {
   product: ProductWithCategory;
@@ -124,7 +125,7 @@ export default function PurchaseFormScreen() {
     } finally {
       setSaving(false);
     }
-  }, [cart, selectedSupplierId]);
+  }, [cart, selectedSupplierId, router, user]);
 
   if (loading) {
     return (
@@ -144,7 +145,7 @@ export default function PurchaseFormScreen() {
       <SectionHeader title="Record Purchase" subtitle="Add stock from supplier" style={styles.header} />
 
       {/* Supplier selection */}
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedText variant="label" color="textSecondary" style={styles.label}>
           Supplier
         </ThemedText>
@@ -152,13 +153,27 @@ export default function PurchaseFormScreen() {
           {suppliers?.map((s) => (
             <Pressable
               key={s.id}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`Supplier: ${s.name}`}
+              accessibilityState={{ selected: selectedSupplierId === s.id }}
               onPress={() => setSelectedSupplierId(s.id)}
               style={[
                 styles.supplierChip,
                 selectedSupplierId === s.id && styles.supplierChipActive,
+                {
+                  borderColor: theme.colors.border,
+                  backgroundColor:
+                    selectedSupplierId === s.id ? theme.colors.brandSurface : theme.colors.surface,
+                },
               ]}
             >
-              <ThemedText variant="body" weight="semibold" color={selectedSupplierId === s.id ? theme.colors.brandDark : theme.colors.text} style={styles.supplierName}>
+              <ThemedText
+                variant="body"
+                weight="semibold"
+                color={selectedSupplierId === s.id ? theme.colors.brandDark : theme.colors.text}
+                style={styles.supplierName}
+              >
                 {s.name}
               </ThemedText>
             </Pressable>
@@ -172,7 +187,7 @@ export default function PurchaseFormScreen() {
       </PremiumCard>
 
       {/* Product search */}
-      <ThemedView style={styles.searchCard} bg="surface">
+      <ThemedView style={[styles.searchCard, { borderColor: theme.colors.border }]} bg="surface">
         <SearchField
           placeholder="Search products by name, SKU, or barcode…"
           value={query}
@@ -185,12 +200,18 @@ export default function PurchaseFormScreen() {
       {filtered.length === 0 ? (
         <EmptyState title={query ? "No products found" : "No products"} subtitle="Add products first in Inventory." />
       ) : (
-        <View style={styles.listContainer}>
+        <View style={[styles.listContainer, { paddingHorizontal: Spacing.xl }]}>
           {filtered.map((product) => {
             const inCart = cart.find((i) => i.product.id === product.id);
             return (
-              <Pressable key={product.id} style={styles.productRow}>
-                <ThemedView style={styles.rowContent} bg="surface">
+              <Pressable
+                key={product.id}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={product.name}
+                style={styles.productRow}
+              >
+                <ThemedView style={[styles.rowContent, { borderColor: theme.colors.border }]} bg="surface">
                   <ThemedView style={styles.rowLeft}>
                     <ThemedText variant="body" weight="semibold" color="text" style={styles.rowName}>
                       {product.name}
@@ -219,13 +240,13 @@ export default function PurchaseFormScreen() {
 
       {/* Cart */}
       {cart.length > 0 && (
-        <ThemedView style={styles.cartCard} bg="surface">
+        <ThemedView style={[styles.cartCard, { borderColor: theme.colors.border }]} bg="surface">
           <SectionHeader title="Purchase Items" style={styles.sectionHeader} />
           <View style={styles.cartItems}>
             {cart.map((item) => (
-              <ThemedView key={item.product.id} style={styles.cartItem} bg="surface">
+              <ThemedView key={item.product.id} style={[styles.cartItem, { borderBottomColor: theme.colors.surfaceElevated }]} bg="surface">
                 <ThemedView style={styles.cartItemLeft}>
-                  <ThemedText variant="body" weight="semibold" color="text" style={styles.cartItemName}>
+                  <ThemedText variant="bodySmall" weight="semibold" color="text" style={styles.cartItemName}>
                     {item.product.name}
                   </ThemedText>
                   <ThemedText variant="caption" color="textSecondary" style={styles.cartItemMeta}>
@@ -238,18 +259,18 @@ export default function PurchaseFormScreen() {
               </ThemedView>
             ))}
           </View>
-          <ThemedView style={styles.cartTotal}>
+          <ThemedView style={[styles.cartTotal, { borderTopColor: theme.colors.surfaceElevated }]}>
             <ThemedText variant="body" color="textSecondary" style={styles.totalLabel}>
               Subtotal
             </ThemedText>
-            <ThemedText variant="body" weight="bold" color={theme.colors.text} style={styles.totalValue}>
+            <ThemedText variant="body" weight="bold" color="text" style={[styles.totalValue, Typography.moneySmall]}>
               {formatMoney(subtotal)}
             </ThemedText>
           </ThemedView>
         </ThemedView>
       )}
 
-      <View style={styles.fabContainer}>
+      <View style={[styles.fabContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
         <AnimatedButton
           variant="primary"
           size="lg"
@@ -267,73 +288,82 @@ export default function PurchaseFormScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
-  card: { marginHorizontal: 20, marginBottom: 12 },
-  label: { fontSize: 12, textTransform: "uppercase", marginBottom: 8 },
+  header: { marginBottom: Spacing.sm },
+  card: {},
+  label: { marginBottom: Spacing.sm },
   supplierList: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 4,
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   supplierChip: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.sm,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#F8FAFC",
   },
-  supplierChipActive: {
-    borderColor: "#0F766E",
-    backgroundColor: "#E0F2F1",
+  supplierChipActive: {},
+  supplierName: {},
+  noSuppliers: {},
+  searchCard: {
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.md,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
   },
-  supplierName: { fontSize: 13 },
-  noSuppliers: { fontSize: 13, textAlign: "center", paddingVertical: 8 },
-  searchCard: { marginHorizontal: 20, marginBottom: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" },
   searchContainer: {},
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  emptyContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: Spacing.xxl,
+  },
   emptyText: { textAlign: "center" },
-  listContainer: { paddingHorizontal: 20 },
-  productRow: { marginBottom: 8 },
+  listContainer: {},
+  productRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   rowLeft: { flex: 1 },
-  rowName: { fontSize: 15, marginBottom: 2 },
-  rowSku: { fontSize: 13 },
+  rowName: {},
+  rowSku: {},
   rowRight: { alignItems: "flex-end" },
-  rowQty: { fontSize: 16 },
-  cartCard: { marginHorizontal: 20, marginBottom: 16, padding: 16, borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" },
-  sectionHeader: { marginBottom: 10 },
-  cartItems: { marginBottom: 12 },
+  rowQty: {},
+  cartCard: {
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  sectionHeader: { marginBottom: Spacing.sm },
+  cartItems: { marginBottom: Spacing.md },
   cartItem: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
   cartItemLeft: { flex: 1 },
-  cartItemName: { fontSize: 14 },
-  cartItemMeta: { fontSize: 13 },
+  cartItemName: {},
+  cartItemMeta: {},
   cartTotal: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingTop: 10,
+    paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
   },
-  totalLabel: { fontSize: 14 },
-  totalValue: { fontSize: 18, fontWeight: "800" },
-  fabContainer: { marginHorizontal: 20, marginBottom: 30 },
+  totalLabel: {},
+  totalValue: {},
+  fabContainer: {},
 });

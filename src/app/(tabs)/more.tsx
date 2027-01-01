@@ -8,6 +8,7 @@ import { useCallback } from "react";
 
 import {
   AnimatedButton,
+  Icon,
   PremiumCard,
   SectionHeader,
   ThemedText,
@@ -17,6 +18,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
+import { Spacing } from "@/theme/tokens";
 
 export default function MoreScreen() {
   const theme = useTheme();
@@ -72,14 +74,14 @@ export default function MoreScreen() {
       <SectionHeader
         title="More"
         subtitle="Shop settings, security, and support"
-        style={styles.header}
+        style={[styles.header, { marginBottom: Spacing.md }]}
       />
 
       {/* Shop */}
       <SectionHeader title="Shop" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>🏪</ThemedText>
+          <Icon name="mobile" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Shop settings
@@ -96,9 +98,9 @@ export default function MoreScreen() {
 
       {/* Customers & Suppliers */}
       <SectionHeader title="Khata & Suppliers" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>👥</ThemedText>
+          <Icon name="phone" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Customers
@@ -111,9 +113,9 @@ export default function MoreScreen() {
             Open
           </AnimatedButton>
         </ThemedView>
-        <ThemedView style={styles.divider} />
+        <ThemedView style={[styles.divider, { backgroundColor: theme.colors.border }]} />
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>🚚</ThemedText>
+          <Icon name="cash" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Suppliers
@@ -130,9 +132,9 @@ export default function MoreScreen() {
 
       {/* Purchases & Expenses */}
       <SectionHeader title="Purchases & Expenses" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>📥</ThemedText>
+          <Icon name="barcode" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Purchases
@@ -145,9 +147,9 @@ export default function MoreScreen() {
             Open
           </AnimatedButton>
         </ThemedView>
-        <ThemedView style={styles.divider} />
+        <ThemedView style={[styles.divider, { backgroundColor: theme.colors.border }]} />
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>💸</ThemedText>
+          <Icon name="rupee" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Expenses
@@ -164,9 +166,9 @@ export default function MoreScreen() {
 
       {/* Reports */}
       <SectionHeader title="Reports" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>📊</ThemedText>
+          <Icon name="percent" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Financial Reports
@@ -183,9 +185,9 @@ export default function MoreScreen() {
 
       {/* Security */}
       <SectionHeader title="Security" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>🔐</ThemedText>
+          <Icon name="warning" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               PIN & lock
@@ -198,9 +200,9 @@ export default function MoreScreen() {
             Open
           </AnimatedButton>
         </ThemedView>
-        <ThemedView style={styles.divider} />
+        <ThemedView style={[styles.divider, { backgroundColor: theme.colors.border }]} />
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>🚪</ThemedText>
+          <Icon name="cross" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Logout
@@ -217,9 +219,9 @@ export default function MoreScreen() {
 
       {/* Data */}
       <SectionHeader title="Data" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>💾</ThemedText>
+          <Icon name="refresh" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               Backup / Restore
@@ -236,9 +238,9 @@ export default function MoreScreen() {
 
       {/* About */}
       <SectionHeader title="About" />
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <ThemedView style={styles.settingRow}>
-          <ThemedText variant="body" style={styles.settingIcon}>ℹ️</ThemedText>
+          <Icon name="info" size={22} style={styles.settingIcon} />
           <ThemedView style={styles.settingBody} flex={1}>
             <ThemedText variant="body" weight="semibold" color="text" style={styles.settingTitle}>
               MobiPOS
@@ -260,17 +262,17 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 16 },
-  card: { marginHorizontal: 20, marginBottom: 12 },
+  header: {},
+  card: {},
   settingRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  settingIcon: { fontSize: 24, marginRight: 12 },
+  settingIcon: { marginRight: Spacing.sm },
   settingBody: { flex: 1 },
-  settingTitle: { fontSize: 15, fontWeight: "700", marginBottom: 2 },
-  settingSubtitle: { fontSize: 12, color: "#64748B" },
-  divider: { height: 1, backgroundColor: "#E2E8F0", marginVertical: 8 },
-  spacer: { height: 20 },
+  settingTitle: {},
+  settingSubtitle: {},
+  divider: { height: 1, marginVertical: Spacing.xs },
+  spacer: { height: Spacing.md },
 });

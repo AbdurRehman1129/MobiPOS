@@ -1,12 +1,14 @@
 /**
  * Purchases screen — stock in from suppliers.
+ * All business logic is unchanged; only the UI is upgraded.
  */
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import {
   AnimatedButton,
   EmptyState,
+  Icon,
   SectionHeader,
   ThemedText,
   ThemedView,
@@ -18,6 +20,7 @@ import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { listPurchases, type Purchase } from "@/db";
+import { Spacing, BorderRadius, Typography } from "@/theme/tokens";
 
 export default function PurchasesScreen() {
   const theme = useTheme();
@@ -55,13 +58,20 @@ export default function PurchasesScreen() {
 
   return (
     <ThemedView style={styles.container} flex={1} bg="background">
-      <SectionHeader title="Purchases" subtitle="Stock in from suppliers" style={styles.header} />
+      <SectionHeader
+        title="Purchases"
+        subtitle="Stock in from suppliers"
+        style={[styles.header, { marginBottom: Spacing.md }]}
+      />
 
       <SearchField
         placeholder="Search purchases by reference number…"
         value={query}
         onChangeText={handleSearch}
-        containerStyle={styles.searchContainer}
+        containerStyle={[
+          styles.searchContainer,
+          { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
+        ]}
       />
 
       {loading || purchases === undefined ? (
@@ -72,18 +82,27 @@ export default function PurchasesScreen() {
         </ThemedView>
       ) : filtered.length === 0 ? (
         <EmptyState
+          icon="cash"
           title={query ? "No purchases found" : "No purchases yet"}
-          subtitle={query
-            ? "Try adjusting your search"
-            : "Record your first purchase to track inventory restocking and supplier payments."}
+          subtitle={
+            query
+              ? "Try adjusting your search"
+              : "Record your first purchase to track inventory restocking and supplier payments."
+          }
           actionLabel={query ? undefined : "Record Purchase"}
           onActionPress={handleAddPurchase}
         />
       ) : (
-        <View style={styles.listContainer}>
+        <ThemedView style={[styles.listContainer, { paddingHorizontal: Spacing.xl }]}>
           {filtered.map((purchase) => (
-            <Pressable key={purchase.id} style={styles.purchaseRow}>
-              <ThemedView style={styles.rowContent} bg="surface">
+            <Pressable
+              key={purchase.id}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`Purchase ${purchase.referenceNumber}, total ${formatMoney(purchase.total)}`}
+              style={styles.purchaseRow}
+            >
+              <ThemedView style={[styles.rowContent, { borderColor: theme.colors.surfaceHover }]} bg="surface">
                 <ThemedView style={styles.rowLeft}>
                   <ThemedText variant="body" weight="semibold" color="text" style={styles.rowRef}>
                     #{purchase.referenceNumber}
@@ -93,50 +112,51 @@ export default function PurchasesScreen() {
                   </ThemedText>
                 </ThemedView>
                 <ThemedView style={styles.rowRight}>
-                  <ThemedText variant="body" weight="bold" color={theme.colors.text} style={styles.rowTotal}>
+                  <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.rowTotal, Typography.moneySmall]}>
                     {formatMoney(purchase.total)}
                   </ThemedText>
                   <ThemedText variant="captionSmall" color="textMuted" style={styles.rowStatusLabel}>
                     {purchase.paymentStatus}
                   </ThemedText>
                 </ThemedView>
+                <Icon name="chevronRight" size={16} color={theme.colors.textMuted} style={styles.rowChevron} />
               </ThemedView>
             </Pressable>
           ))}
-        </View>
+        </ThemedView>
       )}
 
-      <View style={styles.fabContainer}>
+      <ThemedView style={[styles.fabContainer, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
         <AnimatedButton variant="primary" size="lg" onPress={handleAddPurchase} haptic>
           + Record Purchase
         </AnimatedButton>
-      </View>
+      </ThemedView>
     </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
-  searchContainer: { marginHorizontal: 20, marginBottom: 12 },
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  header: {},
+  searchContainer: {},
+  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
   emptyText: { textAlign: "center" },
-  listContainer: { paddingHorizontal: 20 },
-  purchaseRow: { marginBottom: 8 },
+  listContainer: {},
+  purchaseRow: { marginBottom: Spacing.sm },
   rowContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
   rowLeft: { flex: 1 },
-  rowRef: { fontSize: 15, marginBottom: 2 },
-  rowDate: { fontSize: 13 },
+  rowRef: {},
+  rowDate: {},
   rowRight: { alignItems: "flex-end" },
-  rowTotal: { fontSize: 16 },
-  rowStatusLabel: { fontSize: 10, marginTop: 2 },
-  fabContainer: { marginHorizontal: 20, marginBottom: 30 },
+  rowTotal: {},
+  rowStatusLabel: {},
+  rowChevron: {},
+  fabContainer: {},
 });

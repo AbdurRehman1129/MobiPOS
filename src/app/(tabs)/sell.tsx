@@ -8,16 +8,7 @@
  * premium cards, and haptics.
  */
 
-import {
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet } from "react-native";
 import { useCallback, useState } from "react";
 import { useRouter } from "expo-router";
 
@@ -26,6 +17,7 @@ import {
   Badge,
   CategoryChip,
   EmptyState,
+  Icon,
   PremiumCard,
   SectionHeader,
   SearchField,
@@ -44,6 +36,7 @@ import {
   searchProducts,
   type ProductWithCategory,
 } from "@/db";
+import { BorderRadius, Spacing, Typography } from "@/theme/tokens";
 
 type PaymentMethod = "cash" | "easypaisa" | "jazzcash" | "bank_transfer" | "card" | "credit";
 
@@ -120,9 +113,9 @@ export default function SellScreen() {
 
   const deviceList =
     availableDevices.length === 0 ? (
-      <ThemedView style={styles.empty} py={20}>
-        <ThemedText variant="body" style={styles.emptyIcon}>📱</ThemedText>
-        <ThemedText variant="body" weight="semibold" style={styles.emptyTitle}>
+      <ThemedView style={styles.empty} py={Spacing.xl}>
+        <Icon name="mobile" size={36} color={theme.colors.textMuted} />
+        <ThemedText variant="bodySmall" weight="semibold" style={styles.emptyTitle}>
           No devices available
         </ThemedText>
         <ThemedText variant="caption" color="textSecondary">
@@ -134,9 +127,12 @@ export default function SellScreen() {
         <Pressable
           key={device.id}
           onPress={() => selectDevice(device.id)}
-          style={styles.deviceRow}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={device.imei1 || device.serialNumber || "Untitled device"}
+          style={[styles.deviceRow, { borderBottomColor: theme.colors.border }]}
         >
-          <ThemedText variant="body" weight="semibold" style={styles.deviceLabel} numberOfLines={1}>
+          <ThemedText variant="bodySmall" weight="bold" style={styles.deviceLabel} numberOfLines={1}>
             {device.imei1 || device.serialNumber || "Untitled device"}
           </ThemedText>
           {device.imei2 && (
@@ -316,18 +312,10 @@ export default function SellScreen() {
     }
   };
 
-  const productEmoji = (categoryName: string | null) => {
+  const productIconName = (categoryName: string | null) => {
     const c = (categoryName || "").toLowerCase();
-    if (c.includes("mobile")) return "📱";
-    if (c.includes("charger") || c.includes("cable")) return "🔌";
-    if (c.includes("cover") || c.includes("case")) return "🛡️";
-    if (c.includes("screen")) return "🔒";
-    if (c.includes("handsfree") || c.includes("earphone") || c.includes("headphone")) return "🎧";
-    if (c.includes("power bank") || c.includes("battery")) return "🔋";
-    if (c.includes("memory") || c.includes("flash")) return "💾";
-    if (c.includes("smartwatch")) return "⌚";
-    if (c.includes("bluetooth")) return "📡";
-    return "📦";
+    if (c.includes("mobile")) return "mobile";
+    return undefined;
   };
 
   return (
@@ -338,7 +326,7 @@ export default function SellScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Header */}
-        <ThemedView style={styles.header} px={20} py={20}>
+        <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
           <ThemedText variant="heading" weight="bold" color="text">
             Sell
           </ThemedText>
@@ -349,7 +337,19 @@ export default function SellScreen() {
 
         {/* Error banner */}
         {error && (
-          <PremiumCard bordered padding="md" style={[styles.errorBanner, { marginHorizontal: 20, marginBottom: 12 }]}>
+          <PremiumCard
+            bordered
+            padding="md"
+            style={[
+              styles.errorBanner,
+              {
+                marginHorizontal: Spacing.xl,
+                marginBottom: Spacing.md,
+                borderColor: theme.colors.error,
+                backgroundColor: theme.colors.errorLight,
+              },
+            ]}
+          >
             <ThemedText variant="caption" color="error" style={styles.errorText}>
               {error}
             </ThemedText>
@@ -357,18 +357,21 @@ export default function SellScreen() {
         )}
 
         {/* Search */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <SearchField
             label="Search product (name, model, brand, SKU, barcode)"
             placeholder="e.g. iPhone 13, charger, cover"
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={handleSearch}
-            onClear={() => { setQuery(""); setProducts([]); }}
+            onClear={() => {
+              setQuery("");
+              setProducts([]);
+            }}
             style={styles.searchInput}
             containerStyle={styles.searchContainer}
           />
-          <ThemedView style={styles.searchActions} mt={8}>
+          <ThemedView style={styles.searchActions} mt={Spacing.sm}>
             <AnimatedButton
               variant="outline"
               size="sm"
@@ -382,23 +385,21 @@ export default function SellScreen() {
         </ThemedView>
 
         {/* Results */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <ThemedText variant="caption" color="textSecondary" style={styles.resultsTitle}>
             {resultsTitle}
           </ThemedText>
           {searchLoading ? (
-            <ThemedView style={styles.center} py={24}>
-              <Skeleton width={120} height={16} borderRadius={4} />
+            <ThemedView style={styles.center} py={Spacing.xxl}>
+              <Skeleton width={120} height={Spacing.lg} borderRadius={BorderRadius.sm} />
             </ThemedView>
           ) : products.length === 0 && !searchLoading && query.trim() === "" ? (
             <EmptyState
-              icon="📦"
               title="No products yet"
               subtitle="Add products in Inventory first."
             />
           ) : products.length === 0 ? (
             <EmptyState
-              icon="🔍"
               title="No matching products"
               subtitle="Try a different name, SKU, or barcode."
             />
@@ -413,21 +414,18 @@ export default function SellScreen() {
                 const serializedInCart = cart.filter((c) => c.productId === item.id && c.serializedDeviceId).length;
                 const outOfStock = item.stockQuantity <= 0;
                 const disabled = outOfStock || (isSerialized && serializedInCart >= item.stockQuantity);
+                const iconName = productIconName(item.categoryName);
 
                 return (
                   <PremiumCard bordered padding="md" style={styles.productCard} key={item.id}>
                     <ThemedView style={styles.productRow}>
-                      <ThemedView style={styles.thumb}>
-                        {item.imageUri ? (
-                          <Image source={{ uri: item.imageUri }} style={styles.thumbImage} />
-                        ) : (
-                          <ThemedText variant="body" style={styles.thumbEmoji}>
-                            {productEmoji(item.categoryName)}
-                          </ThemedText>
-                        )}
+                      <ThemedView style={[styles.thumb, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}>
+                        {iconName ? (
+                          <Icon name={iconName} size={26} color={theme.colors.textMuted} />
+                        ) : null}
                       </ThemedView>
                       <ThemedView style={styles.productInfo} flex={1}>
-                        <ThemedText variant="body" weight="semibold" color="text" style={styles.productName} numberOfLines={1}>
+                        <ThemedText variant="body" weight="bold" color="text" style={styles.productName} numberOfLines={1}>
                           {item.name}
                         </ThemedText>
                         {item.brand || item.model ? (
@@ -436,14 +434,14 @@ export default function SellScreen() {
                           </ThemedText>
                         ) : null}
                         <ThemedView style={styles.productMetaRow}>
-                          <ThemedText variant="body" weight="bold" color="text" style={styles.productPrice}>
+                          <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.productPrice, Typography.moneySmall]}>
                             {formatMoney(item.sellingPrice)}
                           </ThemedText>
                           <ThemedText variant="caption" color="textSecondary" style={styles.productStock}>
                             {outOfStock ? "Out of stock" : `Stock: ${item.stockQuantity}`}
                           </ThemedText>
                           {isSerialized && (
-                            <Badge variant="brand" style={styles.serializedBadge}>
+                            <Badge variant="brand">
                               Serialized
                             </Badge>
                           )}
@@ -478,26 +476,25 @@ export default function SellScreen() {
                         )}
                       </ThemedView>
                     </ThemedView>
-                </PremiumCard>
-              );
-            }}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.listContent}
-            ListEmptyComponent={
-              <EmptyState
-                icon="🔍"
-                title="No matching products"
-                subtitle="Try a different name, SKU, or barcode."
-              />
-            }
-          />
-        )}
+                  </PremiumCard>
+                );
+              }}
+              keyExtractor={(item) => item.id}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.listContent}
+              ListEmptyComponent={
+                <EmptyState
+                  title="No matching products"
+                  subtitle="Try a different name, SKU, or barcode."
+                />
+              }
+            />
+          )}
         </ThemedView>
 
         {/* Cart */}
         {cart.length > 0 && (
-          <ThemedView style={styles.section} px={20} mb={12}>
+          <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
             <SectionHeader
               title={`Cart (${itemCount} item${itemCount !== 1 ? "s" : ""})`}
               actionLabel="Clear"
@@ -513,7 +510,7 @@ export default function SellScreen() {
                   <PremiumCard bordered padding="md" style={styles.cartItem} key={`${item.productId}-${item.serializedDeviceId ?? "none"}`}>
                     <ThemedView style={styles.cartItemRow}>
                       <ThemedView style={styles.cartItemInfo} flex={1}>
-                        <ThemedText variant="body" weight="semibold" color="text" style={styles.cartItemName} numberOfLines={1}>
+                        <ThemedText variant="body" weight="bold" color="text" style={styles.cartItemName} numberOfLines={1}>
                           {item.product.name}
                         </ThemedText>
                         {isSerialized && item.serializedDeviceId ? (
@@ -546,10 +543,16 @@ export default function SellScreen() {
                             +
                           </AnimatedButton>
                         </ThemedView>
-                        <ThemedText variant="body" weight="bold" color="text" style={styles.cartItemLineTotal}>
+                        <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.cartItemLineTotal, Typography.moneySmall]}>
                           {formatMoney(lineTotal)}
                         </ThemedText>
-                        <Pressable onPress={() => removeFromCart(index)} style={styles.removeButton}>
+                        <Pressable
+                          onPress={() => removeFromCart(index)}
+                          hitSlop={8}
+                          accessibilityRole="button"
+                          accessibilityLabel="Remove"
+                          style={styles.removeButton}
+                        >
                           <ThemedText variant="caption" color="error">Remove</ThemedText>
                         </Pressable>
                       </ThemedView>
@@ -561,7 +564,7 @@ export default function SellScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
             />
-            <ThemedView style={styles.cartTotals} mt={12} mb={8}>
+            <ThemedView style={styles.cartTotals} mt={Spacing.md} mb={Spacing.sm}>
               <ThemedView style={styles.totalsRow}>
                 <ThemedText variant="body" color="textSecondary">Subtotal</ThemedText>
                 <ThemedText variant="body" weight="semibold" color="text">{formatMoney(subtotal)}</ThemedText>
@@ -572,9 +575,9 @@ export default function SellScreen() {
                   -{formatMoney(Math.max(0, discount))}
                 </ThemedText>
               </ThemedView>
-              <ThemedView style={[styles.totalsRow, styles.totalsTotal]}>
+              <ThemedView style={[styles.totalsRow, styles.totalsTotal, { borderColor: theme.colors.border }]}>
                 <ThemedText variant="body" weight="bold" color="text">Total</ThemedText>
-                <ThemedText variant="body" weight="bold" color="brand" style={styles.totalsTotalValue}>
+                <ThemedText variant="bodySmall" weight="bold" color="brand" style={[styles.totalsTotalValue, Typography.moneySmall]}>
                   {formatMoney(total)}
                 </ThemedText>
               </ThemedView>
@@ -583,7 +586,7 @@ export default function SellScreen() {
         )}
 
         {/* Customer details (required for credit, optional otherwise) */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <SectionHeader
             title="Customer details"
             subtitle="Optional for cash sales. Required for credit / Udhaar."
@@ -594,7 +597,7 @@ export default function SellScreen() {
             onChangeText={setCustomerName}
             placeholder="Walk-in customer"
             style={styles.fullInput}
-            containerStyle={{ marginBottom: 12 }}
+            containerStyle={{ marginBottom: Spacing.md }}
           />
           <Input
             label="Phone"
@@ -603,7 +606,7 @@ export default function SellScreen() {
             placeholder="+92 3xx xxx xxxx"
             keyboardType="phone-pad"
             style={styles.fullInput}
-            containerStyle={{ marginBottom: 12 }}
+            containerStyle={{ marginBottom: Spacing.md }}
           />
           <Input
             label="Address (optional)"
@@ -611,14 +614,14 @@ export default function SellScreen() {
             onChangeText={setCustomerAddress}
             placeholder="Shop / home address"
             style={styles.fullInput}
-            containerStyle={{ marginBottom: 4 }}
+            containerStyle={{ marginBottom: Spacing.xs }}
           />
         </ThemedView>
 
         {/* Payment */}
-        <ThemedView style={styles.section} px={20} mb={12}>
+        <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
           <SectionHeader title="Payment method" />
-          <ThemedView style={styles.paymentRow} mt={8}>
+          <ThemedView style={styles.paymentRow} mt={Spacing.sm}>
             {PAYMENT_METHODS.map((method) => {
               const active = paymentMethod === method.value;
               return (
@@ -634,11 +637,11 @@ export default function SellScreen() {
           </ThemedView>
 
           {paymentMethod === "credit" ? (
-            <ThemedText variant="caption" color="warning" style={{ marginTop: 8 }}>
+            <ThemedText variant="caption" color="warning" style={{ marginTop: Spacing.sm }}>
               Customer details are required to complete this sale on credit.
             </ThemedText>
           ) : (
-            <ThemedView style={styles.row2} mt={12}>
+            <ThemedView style={styles.row2} mt={Spacing.md}>
               <Input
                 label="Amount received (Rs)"
                 placeholder="0.00"
@@ -658,16 +661,16 @@ export default function SellScreen() {
             </ThemedView>
           )}
 
-          <ThemedView style={styles.totalsRow} mt={12}>
+          <ThemedView style={styles.totalsRow} mt={Spacing.md}>
             <ThemedText variant="body" color="textSecondary">Amount due</ThemedText>
-            <ThemedText variant="body" weight="bold" color="text" style={styles.amountDueText}>
+            <ThemedText variant="bodySmall" weight="bold" color="text" style={[styles.amountDueText, Typography.moneySmall]}>
               {formatMoney(amountDue)}
             </ThemedText>
           </ThemedView>
         </ThemedView>
 
         {/* Checkout */}
-        <ThemedView style={styles.checkoutSection} px={20} pb={30}>
+        <ThemedView style={styles.checkoutSection} px={Spacing.xl} pb={Spacing.xxl}>
           <AnimatedButton
             variant="primary"
             size="lg"
@@ -675,12 +678,11 @@ export default function SellScreen() {
             disabled={isSubmitting || cart.length === 0}
             onPress={handleCheckout}
             haptic
-            style={styles.checkoutButton}
           >
             Complete Sale
           </AnimatedButton>
           {cart.length === 0 && (
-            <ThemedText variant="caption" color="textSecondary" style={[styles.cartEmptyHint, { marginTop: 8 }]}>
+            <ThemedText variant="caption" color="textSecondary" style={[styles.cartEmptyHint, { marginTop: Spacing.sm }]}>
               Add products to the cart to enable checkout.
             </ThemedText>
           )}
@@ -689,8 +691,8 @@ export default function SellScreen() {
 
       {/* Serialized device selection modal */}
       <Modal visible={selectDeviceModal} transparent={true} onRequestClose={() => setSelectDeviceModal(false)}>
-        <Pressable style={styles.modalOverlay} onPress={() => setSelectDeviceModal(false)} />
-        <ThemedView style={styles.modalPaper}>
+        <Pressable style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]} onPress={() => setSelectDeviceModal(false)} />
+        <ThemedView style={[styles.modalPaper, { backgroundColor: theme.colors.surface }]}>
           <ThemedView style={styles.modalHeader}>
             <ThemedText variant="heading" weight="semibold" style={styles.modalTitle}>
               Select device
@@ -699,7 +701,7 @@ export default function SellScreen() {
               {selectingProduct?.name}
             </ThemedText>
             <Pressable onPress={() => setSelectDeviceModal(false)} style={styles.modalClose}>
-              <ThemedText variant="caption">✕</ThemedText>
+              <Icon name="cross" size={16} />
             </Pressable>
           </ThemedView>
           <ScrollView showsVerticalScrollIndicator={false} style={styles.modalList}>
@@ -712,85 +714,84 @@ export default function SellScreen() {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { paddingBottom: 40 },
+  scrollContent: { paddingBottom: Spacing.massive },
   header: {},
   errorBanner: {
-    backgroundColor: "#FEF2F2",
     borderWidth: 1,
-    borderColor: "#FECACA",
-    borderRadius: 10,
-    padding: 10,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.sm,
   },
   errorText: { textAlign: "center" },
   section: {},
   searchContainer: {},
   searchInput: { minHeight: 48 },
-  searchActions: { flexDirection: "row", gap: 8 },
-  resultsTitle: { marginBottom: 8 },
+  searchActions: { flexDirection: "row", gap: Spacing.sm },
+  resultsTitle: { marginBottom: Spacing.sm },
   center: { alignItems: "center", justifyContent: "center" },
-  empty: { alignItems: "center", paddingVertical: 32 },
-  emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: "600", marginBottom: 6 },
-  listContent: { paddingHorizontal: 20, paddingBottom: 16 },
-  productCard: { marginBottom: 10 },
+  empty: { alignItems: "center", paddingVertical: Spacing.xxl },
+  emptyTitle: {},
+  listContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.lg },
+  productCard: { marginBottom: Spacing.sm },
   productRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: Spacing.sm,
   },
-  thumb: { width: 56, height: 56, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#FFFFFF" },
-  thumbImage: { width: 56, height: 56, borderRadius: 10 },
-  thumbEmoji: { fontSize: 26 },
+  thumb: { width: 56, height: 56, borderRadius: BorderRadius.md, alignItems: "center", justifyContent: "center" },
   productInfo: { flex: 1 },
-  productName: { fontSize: 15, fontWeight: "700" },
-  productMeta: { marginTop: 2 },
-  productMetaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 },
-  productPrice: { fontSize: 15, fontWeight: "800" },
-  productStock: { fontSize: 12 },
-  serializedBadge: { fontSize: 10, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, marginTop: 4 },
-  inCartText: { marginTop: 4 },
+  productName: {},
+  productMeta: { marginTop: Spacing.xs },
+  productMetaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: Spacing.xs },
+  productPrice: {},
+  productStock: {},
+  inCartText: { marginTop: Spacing.xs },
   productActions: {},
-  cartItem: { marginBottom: 10 },
+  cartItem: { marginBottom: Spacing.sm },
   cartItemRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   cartItemInfo: {},
-  cartItemName: { fontSize: 15, fontWeight: "700" },
-  cartItemMeta: { marginTop: 2 },
-  cartItemControls: { flexDirection: "row", alignItems: "center", gap: 10 },
-  qtyRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  qtyButton: { minWidth: 34, paddingHorizontal: 6 },
-  qtyText: { fontSize: 15, fontWeight: "700", minWidth: 24, textAlign: "center" },
-  cartItemLineTotal: { fontSize: 15, fontWeight: "800" },
-  removeButton: { padding: 4 },
+  cartItemName: {},
+  cartItemMeta: { marginTop: Spacing.xs },
+  cartItemControls: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  qtyRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  qtyButton: { minWidth: 44, paddingHorizontal: Spacing.sm },
+  qtyText: { minWidth: 24, textAlign: "center" },
+  cartItemLineTotal: {},
+  removeButton: { padding: Spacing.xs },
   cartTotals: {},
-  totalsRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
-  totalsTotal: { marginTop: 4, paddingTop: 6, borderTopWidth: 1, borderColor: "#E2E8F0" },
-  totalsTotalValue: { fontSize: 18, fontWeight: "800" },
+  totalsRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: Spacing.sm },
+  totalsTotal: { marginTop: Spacing.xs, paddingTop: Spacing.sm, borderTopWidth: 1 },
+  totalsTotalValue: {},
   fullInput: { minHeight: 48 },
-  row2: { flexDirection: "row", gap: 10 },
+  row2: { flexDirection: "row", gap: Spacing.sm },
   flexInput: { flex: 1 },
-  paymentRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  paymentRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   paymentChip: { minWidth: 85 },
-  amountDueText: { fontSize: 16 },
+  amountDueText: {},
   checkoutSection: {},
-  checkoutButton: { minHeight: 52 },
   cartEmptyHint: { textAlign: "center" },
   // Modal
-  modalOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.45)" },
+  modalOverlay: { ...StyleSheet.absoluteFill },
   modalPaper: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
     maxHeight: "75%",
   },
-  modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
-  modalTitle: { fontSize: 18, fontWeight: "700" },
-  modalClose: { padding: 4 },
+  modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
+  modalTitle: {},
+  modalClose: { padding: Spacing.xs },
   modalList: { maxHeight: 300 },
-  deviceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
-  deviceLabel: { fontSize: 14, fontWeight: "700" },
+  deviceRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  deviceLabel: {},
   deviceMeta: {},
 });

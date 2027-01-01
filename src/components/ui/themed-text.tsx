@@ -1,9 +1,18 @@
+/**
+ * ThemedText — the single type scale for MobiPOS.
+ *
+ * Every variant maps to a token in src/theme/tokens.ts. Screens must not
+ * hardcode fontSize; combine a variant with a weight override when a step
+ * needs to be heavier or lighter.
+ */
+
 import { Platform, StyleSheet, Text, type TextProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
+import { Typography } from "@/theme/tokens";
 
 export type ThemedTextProps = TextProps & {
-  variant?: "title" | "heading" | "body" | "bodySmall" | "label" | "code" | "caption" | "captionSmall";
+  variant?: "title" | "heading" | "h2" | "h3" | "body" | "bodySmall" | "label" | "code" | "caption" | "captionSmall";
   color?: string;
   weight?: "regular" | "medium" | "semibold" | "bold";
 };
@@ -27,23 +36,24 @@ export function ThemedText({ style, variant = "body", color, weight, ...rest }: 
 }
 
 const textStyles = StyleSheet.create({
-  title: { fontSize: 28, lineHeight: 36, fontWeight: "800" },
-  heading: { fontSize: 22, lineHeight: 28, fontWeight: "700" },
-  body: { fontSize: 16, lineHeight: 22, fontWeight: "500" },
-  bodySmall: { fontSize: 14, lineHeight: 20, fontWeight: "500" },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  title: Typography.display,
+  heading: Typography.h1,
+  h2: Typography.h2,
+  h3: Typography.h3,
+  body: Typography.body,
+  bodySmall: Typography.bodySmall,
+  label: Typography.label,
   code: {
-    fontSize: 12,
-    lineHeight: 16,
+    ...Typography.captionSmall,
     fontFamily: Platform.select({ android: "monospace" }) ?? "monospace",
   },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
-  captionSmall: { fontSize: 11, lineHeight: 14, fontWeight: "500" },
+  caption: Typography.caption,
+  captionSmall: Typography.captionSmall,
 });
 
 const weightStyles = StyleSheet.create({
-  regular: { fontWeight: "500" },
-  medium: { fontWeight: "600" },
-  semibold: { fontWeight: "700" },
-  bold: { fontWeight: "800" },
+  regular: { fontWeight: "400" },
+  medium: { fontWeight: "500" },
+  semibold: { fontWeight: "600" },
+  bold: { fontWeight: "700" },
 });

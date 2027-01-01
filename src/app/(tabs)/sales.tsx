@@ -12,7 +12,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 
 import {
-  AnimatedButton,
   Badge,
   CategoryChip,
   EmptyState,
@@ -22,10 +21,10 @@ import {
   ThemedText,
   ThemedView,
 } from "@/components/ui";
-import { useTheme } from "@/hooks/use-theme";
 import { hapticsLight } from "@/lib/haptics";
 import { formatMoney } from "@/types";
 import { listSales, listCustomers, type Sale } from "@/db";
+import { Spacing } from "@/theme/tokens";
 
 type StatusFilter = "all" | "paid" | "partial" | "credit";
 
@@ -37,7 +36,6 @@ const STATUS_LABELS: Record<StatusFilter, string> = {
 };
 
 export default function SalesScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -101,7 +99,7 @@ export default function SalesScreen() {
       />
 
       {/* Search + filters */}
-      <ThemedView style={styles.section} px={20} mb={12}>
+      <ThemedView style={styles.section} px={Spacing.xl} mb={Spacing.md}>
         <SearchField
           label="Search invoice or customer"
           placeholder="INV-2027… or customer name"
@@ -110,7 +108,7 @@ export default function SalesScreen() {
           onClear={() => setQuery("")}
           containerStyle={styles.searchContainer}
         />
-        <ThemedView style={styles.filterRow} mt={12}>
+        <ThemedView style={styles.filterRow} mt={Spacing.md}>
           {Object.entries(STATUS_LABELS).map(([key, label]) => (
             <CategoryChip
               key={key}
@@ -124,12 +122,11 @@ export default function SalesScreen() {
 
       {/* Empty / loading / list */}
       {loading ? (
-        <ThemedView style={styles.center} py={44}>
+        <ThemedView style={styles.center} py={Spacing.massive}>
           <ThemedText variant="bodySmall" color="textSecondary">Loading sales…</ThemedText>
         </ThemedView>
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon="🧾"
           title="No sales yet"
           subtitle="Complete a sale on the Sell tab to see invoices here."
           actionLabel="Go to Sell"
@@ -143,10 +140,17 @@ export default function SalesScreen() {
             const customerName = customerNames[item.customerId ?? ""] ?? null;
             const due = item.amountDue > 0;
             return (
-              <Pressable key={item.id} onPress={() => openSale(item.id)} style={styles.rowPressable}>
+              <Pressable
+                key={item.id}
+                onPress={() => openSale(item.id)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Invoice ${item.invoiceNumber}`}
+                style={styles.rowPressable}
+              >
                 <PremiumCard bordered padding="md" style={styles.row}>
                   <ThemedView style={styles.rowBody}>
-                    <ThemedText variant="body" weight="semibold" color="text" style={styles.invoiceNo} numberOfLines={1}>
+                    <ThemedText variant="body" weight="bold" color="text" style={styles.invoiceNo} numberOfLines={1}>
                       {item.invoiceNumber}
                     </ThemedText>
                     <ThemedView style={styles.rowMeta}>
@@ -172,7 +176,7 @@ export default function SalesScreen() {
                       {formatMoney(item.total)}
                     </ThemedText>
                     {due && (
-                      <ThemedText variant="caption" color="error" style={styles.due}>
+                      <ThemedText variant="captionSmall" color="error" style={styles.due}>
                         Due {formatMoney(item.amountDue)}
                       </ThemedText>
                     )}
@@ -195,19 +199,19 @@ export default function SalesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 12 },
+  header: { marginBottom: Spacing.md },
   section: {},
-  searchContainer: { marginBottom: 12 },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  searchContainer: { marginBottom: Spacing.md },
+  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   center: { alignItems: "center", justifyContent: "center" },
-  emptyState: { alignItems: "center", paddingVertical: 32 },
-  listContent: { paddingHorizontal: 20, paddingBottom: 24 },
+  emptyState: { alignItems: "center", paddingVertical: Spacing.xxxl },
+  listContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
   rowPressable: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginHorizontal: 20,
-    marginBottom: 8,
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.sm,
   },
   row: {
     flexDirection: "row",
@@ -215,11 +219,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   rowBody: { flex: 1 },
-  invoiceNo: { fontSize: 15, fontWeight: "700" },
-  rowMeta: { marginTop: 2 },
-  metaText: { fontSize: 12 },
+  invoiceNo: {},
+  rowMeta: { marginTop: Spacing.xs },
+  metaText: {},
   rowSide: { alignItems: "flex-end", minWidth: 140 },
-  total: { fontSize: 15, fontWeight: "800" },
-  due: { marginTop: 4, fontSize: 11 },
-  statusBadge: { marginLeft: 8, marginTop: 2 },
+  total: {},
+  due: {},
+  statusBadge: { marginLeft: Spacing.sm, marginTop: Spacing.xs },
 });

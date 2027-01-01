@@ -7,16 +7,13 @@ import { StyleSheet, View } from "react-native";
 
 import {
   AnimatedButton,
-  EmptyState,
   PremiumCard,
   SectionHeader,
   StatCard,
   ThemedText,
   ThemedView,
 } from "@/components/ui";
-import { useTheme } from "@/hooks/use-theme";
 import { formatMoney } from "@/types";
-import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
 import {
   listSales,
@@ -26,9 +23,9 @@ import {
   totalExpenses,
 } from "@/db";
 import { useEffect, useState } from "react";
+import { Spacing } from "@/theme/tokens";
 
 export default function ReportsScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<{
@@ -45,7 +42,7 @@ export default function ReportsScreen() {
     (async () => {
       setLoading(true);
       try {
-        const [sales, purchases, expenseList, lowStock] = await Promise.all([
+        const [sales, purchases, , lowStock] = await Promise.all([
           listSales(),
           listPurchases(),
           listExpenses(),
@@ -86,11 +83,6 @@ export default function ReportsScreen() {
     return () => { cancelled = true; };
   }, []);
 
-  async function handleExportCSV() {
-    hapticsLight();
-    // CSV export in future iteration
-  }
-
   if (loading || !stats) {
     return (
       <ThemedView style={styles.container} flex={1} bg="background">
@@ -114,27 +106,21 @@ export default function ReportsScreen() {
           label="Total Sales"
           value={formatMoney(stats.totalSales)}
           variant="brand"
-          icon="💰"
+          icon="cash"
         />
-        <StatCard
-          label="Total Purchases"
-          value={formatMoney(stats.totalPurchases)}
-          variant="info"
-          icon="📦"
-        />
+        <StatCard label="Total Purchases" value={formatMoney(stats.totalPurchases)} variant="info" />
       </View>
       <View style={styles.statsRow}>
         <StatCard
           label="Gross Profit"
           value={formatMoney(stats.grossProfit)}
           variant={stats.grossProfit >= 0 ? "success" : "error"}
-          icon="📈"
         />
         <StatCard
           label="Expenses (30d)"
           value={formatMoney(stats.totalExpenses)}
           variant="warning"
-          icon="💸"
+          icon="minus"
         />
       </View>
       <View style={styles.statsRow}>
@@ -142,13 +128,12 @@ export default function ReportsScreen() {
           label="Net Profit"
           value={formatMoney(stats.netProfit)}
           variant={stats.netProfit >= 0 ? "success" : "error"}
-          icon="💵"
         />
         <StatCard
           label="Low Stock Items"
           value={String(stats.lowStockCount)}
           variant={stats.lowStockCount > 0 ? "warning" : "success"}
-          icon="⚠️"
+          icon="warning"
         />
       </View>
 
@@ -156,9 +141,6 @@ export default function ReportsScreen() {
       <PremiumCard bordered padding="md" style={styles.card}>
         <SectionHeader title="Actions" style={styles.sectionHeader} />
         <View style={styles.actionRow}>
-          <AnimatedButton variant="outline" size="lg" onPress={handleExportCSV} haptic={false}>
-            Export CSV
-          </AnimatedButton>
           <AnimatedButton variant="primary" size="lg" onPress={() => router.push("/sales")} haptic>
             View Sales
           </AnimatedButton>
@@ -172,20 +154,20 @@ export default function ReportsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 16 },
+  header: { marginBottom: Spacing.lg },
   statsRow: {
     flexDirection: "row",
-    gap: 8,
-    marginHorizontal: 20,
-    marginBottom: 12,
+    gap: Spacing.sm,
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.md,
   },
-  card: { marginHorizontal: 20, marginBottom: 16 },
-  sectionHeader: { marginBottom: 10 },
+  card: { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg },
+  sectionHeader: { marginBottom: Spacing.sm },
   actionRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: Spacing.sm,
   },
-  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  emptyContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
   emptyText: { textAlign: "center" },
-  spacer: { height: 20 },
+  spacer: { height: Spacing.xl },
 });

@@ -1,21 +1,27 @@
 /**
  * Category management screen.
  * Lists categories with product counts and actions (edit / archive / delete).
+ * All business logic unchanged; only the UI is upgraded to the design charter.
  */
 
-import { Alert, Pressable, ScrollView, StyleSheet, View, type ViewProps } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { randomUUID } from "expo-crypto";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ThemedText } from "@/components/ui/themed-text";
-import { ThemedView } from "@/components/ui/themed-view";
-
+import {
+  AnimatedButton,
+  Badge,
+  Card,
+  EmptyState,
+  Icon,
+  Input,
+  SectionHeader,
+  ThemedText,
+  ThemedView,
+} from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
-import { randomUUID } from "expo-crypto";
-
+import { useTheme } from "@/hooks/use-theme";
 import {
   createCategory,
   setCategoryArchived,
@@ -25,8 +31,10 @@ import {
   type Category,
 } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 export default function CategoryList() {
+  const theme = useTheme();
   const { user } = useAuth();
   const router = useRouter();
   const { categories, loadCategories, setSelectedCategory, selectedCategory } = useInventoryStore();
@@ -105,13 +113,8 @@ export default function CategoryList() {
 
   return (
     <ThemedView style={styles.container} flex={1}>
-      <ThemedView style={styles.header} py={24} px={20}>
-        <ThemedText variant="heading" weight="bold" style={styles.title}>
-          Categories
-        </ThemedText>
-        <ThemedText variant="caption" color="textSecondary" style={styles.subtitle}>
-          Organize products into categories
-        </ThemedText>
+      <ThemedView style={styles.header} py={Spacing.xl} px={Spacing.xl}>
+        <SectionHeader title="Categories" subtitle="Organize products into categories" />
       </ThemedView>
 
       <ScrollView
@@ -119,7 +122,7 @@ export default function CategoryList() {
         showsVerticalScrollIndicator={false}
       >
         {/* Quick add bar */}
-        <ThemedView style={styles.card} px={20} py={16} mb={12}>
+        <ThemedView style={styles.card} px={Spacing.xl} py={Spacing.md} mb={Spacing.md}>
           <ThemedView style={styles.addRow}>
             <Input
               placeholder="New category name"
@@ -128,59 +131,91 @@ export default function CategoryList() {
               error={error ?? undefined}
               style={styles.input}
             />
-            <Button
+            <AnimatedButton
               variant="primary"
               size="sm"
               disabled={!name.trim() || adding}
               loading={adding}
               onPress={handleCreate}
-              style={styles.addButton}
+              haptic={false}
+              accessibilityLabel="Add category"
             >
               Add
-            </Button>
+            </AnimatedButton>
           </ThemedView>
+          {error && (
+            <ThemedText variant="caption" color="error" style={[styles.errorText, { marginTop: Spacing.xs }]}>
+              {error}
+            </ThemedText>
+          )}
         </ThemedView>
 
         {/* Category list */}
         {categories.length === 0 ? (
-          <ThemedView style={styles.empty} px={20}>
-            <ThemedView style={styles.emptyIcon}>📂</ThemedView>
-            <ThemedText variant="body" weight="semibold" style={styles.emptyTitle}>
-              No categories yet
-            </ThemedText>
-            <ThemedText variant="caption" color="textSecondary" style={styles.emptySubtitle}>
-              Add your first category to start organizing products
-            </ThemedText>
-          </ThemedView>
+          <EmptyState
+            icon="separator"
+            title="No categories yet"
+            subtitle="Add your first category to start organizing products"
+          />
         ) : (
           categories.map((category) => {
             const archived = category.isArchived === true;
             const productCount = counts[category.id] ?? 0;
             return (
-              <Card key={category.id} elevated padding="md" style={styles.categoryCard}>
+              <Card
+                key={category.id}
+                elevated
+                padding="md"
+                style={[styles.categoryCard, { borderColor: theme.colors.surfaceHover }]}
+              >
                 <ThemedView style={styles.categoryRow}>
                   <ThemedView style={styles.categoryInfo}>
-                    <ThemedText variant="body" weight="semibold" style={styles.categoryName}>
+                    <ThemedText variant="body" weight="semibold" color="text" style={styles.categoryName}>
                       {category.name}
                     </ThemedText>
-                    <ThemedText variant="caption" color="textSecondary" style={styles.categoryMeta}>
-                      {productCount} product{productCount !== 1 ? "s" : ""} •
-                      {archived ? "Archived" : "Active"}
-                    </ThemedText>
+                    <ThemedView style={styles.categoryMetaRow}>
+                      <ThemedText variant="caption" color="textSecondary" style={styles.categoryMeta}>
+                        {productCount} product{productCount !== 1 ? "s" : ""}
+                      </ThemedText>
+                      <Badge
+                        variant={archived ? "error" : "success"}
+                        style={styles.statusBadge}
+                      >
+                        {archived ? "Archived" : "Active"}
+                      </Badge>
+                    </ThemedView>
                   </ThemedView>
                   <ThemedView style={styles.categoryActions}>
-                    <Button variant="ghost" size="sm" onPress={() => handleEditPress(category.id)}>
+                    <AnimatedButton
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => handleEditPress(category.id)}
+                      haptic={false}
+                      accessibilityLabel={`Edit ${category.name}`}
+                    >
                       Edit
-                    </Button>
+                    </AnimatedButton>
                     {isAdmin && !archived ? (
-                      <Button variant="danger" size="sm" onPress={() => handleArchive(category.id)}>
+                      <AnimatedButton
+                        variant="danger"
+                        size="sm"
+                        onPress={() => handleArchive(category.id)}
+                        haptic={false}
+                        accessibilityLabel={`Archive ${category.name}`}
+                      >
                         Archive
-                      </Button>
+                      </AnimatedButton>
                     ) : null}
                     {isAdmin && archived ? (
-                      <Button variant="danger" size="sm" onPress={() => handleDelete(category.id)}>
+                      <AnimatedButton
+                        variant="danger"
+                        size="sm"
+                        onPress={() => handleDelete(category.id)}
+                        haptic={false}
+                        accessibilityLabel={`Delete ${category.name}`}
+                      >
                         Delete
-                      </Button>
+                      </AnimatedButton>
                     ) : null}
                   </ThemedView>
                 </ThemedView>
@@ -196,26 +231,20 @@ export default function CategoryList() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {},
-  title: { fontSize: 24 },
-  subtitle: { marginTop: 4 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 90 },
+  scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
   card: {
-    borderRadius: 14,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
   },
-  addRow: { flexDirection: "row", gap: 10, alignItems: "center" },
+  addRow: { flexDirection: "row", gap: Spacing.sm, alignItems: "center" },
   input: { flex: 1 },
-  addButton: { minWidth: 70 },
-  empty: { alignItems: "center", paddingVertical: 40 },
-  emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: "600", marginBottom: 6 },
-  emptySubtitle: { textAlign: "center" },
-  categoryCard: { marginBottom: 12 },
+  errorText: {},
+  categoryCard: { marginBottom: Spacing.sm },
   categoryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   categoryInfo: { flex: 1 },
-  categoryName: { fontSize: 16 },
-  categoryMeta: { marginTop: 2 },
-  categoryActions: { gap: 8 },
+  categoryMetaRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
+  categoryName: {},
+  categoryMeta: {},
+  statusBadge: {},
+  categoryActions: { gap: Spacing.sm },
 });

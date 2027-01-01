@@ -1,5 +1,7 @@
 /**
  * Category add / edit form.
+ * All business logic (Zod schema, SQLite writes, RBAC via useAuth) unchanged;
+ * only the UI is upgraded to the design charter.
  */
 
 import {
@@ -7,7 +9,6 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -15,15 +16,19 @@ import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ThemedText } from "@/components/ui/themed-text";
-import { ThemedView } from "@/components/ui/themed-view";
-
-import { useAuth } from "@/hooks/use-auth";
 import { randomUUID } from "expo-crypto";
+
+import {
+  AnimatedButton,
+  Card,
+  Icon,
+  Input,
+  SectionHeader,
+  ThemedText,
+  ThemedView,
+} from "@/components/ui";
+import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
 import {
   createCategory,
   updateCategory,
@@ -33,6 +38,7 @@ import {
   type Category,
 } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 const schema = z.object({
   name: z.string().min(1, "Category name is required").max(100, "Name is too long"),
@@ -42,6 +48,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export default function CategoryForm() {
+  const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
   const { loadCategories } = useInventoryStore();
@@ -134,10 +141,17 @@ export default function CategoryForm() {
   return (
     <ThemedView style={styles.container} flex={1}>
       <KeyboardAvoidingView behavior="padding" style={styles.avoider} enabled>
-        <ThemedView style={styles.header} px={20} py={24}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <ThemedText variant="caption">✕</ThemedText>
-          </TouchableOpacity>
+        <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
+          <AnimatedButton
+            variant="ghost"
+            size="sm"
+            onPress={() => router.back()}
+            haptic={false}
+            accessibilityLabel="Go back"
+            style={styles.back}
+          >
+            <Icon name="cross" size={18} color={theme.colors.textMuted} />
+          </AnimatedButton>
           <ThemedText variant="heading" weight="bold" style={styles.title}>
             {mode === "edit" ? "Edit Category" : "New Category"}
           </ThemedText>
@@ -147,7 +161,7 @@ export default function CategoryForm() {
         </ThemedView>
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Card padding="md" style={[styles.card, { marginHorizontal: 20, marginBottom: 16 }]}>
+          <Card padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <Input
                 label="Category name"
@@ -163,35 +177,51 @@ export default function CategoryForm() {
                 numberOfLines={3}
               />
               {error && (
-                <ThemedView style={styles.errorBanner} mb={12}>
+                <ThemedView
+                  style={[
+                    styles.errorBanner,
+                    { backgroundColor: theme.colors.errorLight, borderColor: theme.colors.error },
+                  ]}
+                  mb={Spacing.md}
+                >
                   <ThemedText variant="caption" color="error" style={styles.errorText}>
                     {error}
                   </ThemedText>
                 </ThemedView>
               )}
-              <ThemedView style={styles.actions} mt={16}>
-                <Button
+              <ThemedView style={styles.actions} mt={Spacing.lg}>
+                <AnimatedButton
                   variant="outline"
+                  size="md"
                   onPress={() => router.back()}
                   disabled={loading}
-                  style={[styles.button, { marginRight: 8 }]}
+                  haptic={false}
+                  style={styles.cancelButton}
                 >
                   Cancel
-                </Button>
-                <Button variant="primary" disabled={loading} style={styles.button}>
+                </AnimatedButton>
+                <AnimatedButton
+                  variant="primary"
+                  size="md"
+                  loading={loading}
+                  disabled={loading}
+                  onPress={form.handleSubmit(onSubmit)}
+                  haptic
+                >
                   {mode === "edit" ? "Save Changes" : "Create Category"}
-                </Button>
+                </AnimatedButton>
               </ThemedView>
               {isAdmin && mode === "edit" && categoryId ? (
-                <TouchableOpacity
+                <AnimatedButton
+                  variant="danger"
+                  size="sm"
                   onPress={handleDelete}
                   disabled={loading}
-                  style={[styles.deleteButton, loading && { opacity: 0.5 }]}
+                  haptic={false}
+                  accessibilityLabel="Delete category"
                 >
-                  <ThemedText variant="caption" color="error" style={styles.deleteText}>
-                    Delete Category
-                  </ThemedText>
-                </TouchableOpacity>
+                  Delete Category
+                </AnimatedButton>
               ) : null}
             </form>
           </Card>
@@ -205,21 +235,17 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   avoider: {},
   header: {},
-  back: { marginBottom: 12 },
-  title: { fontSize: 22, marginBottom: 4 },
-  subtitle: {},
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 90 },
-  card: { borderRadius: 14 },
-  actions: { flexDirection: "row", gap: 10 },
-  button: { flex: 1 },
+  back: { marginBottom: Spacing.sm },
+  title: {},
+  subtitle: { marginTop: Spacing.xs },
+  scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
+  card: { borderRadius: BorderRadius.lg },
+  actions: { flexDirection: "row", gap: Spacing.sm },
+  cancelButton: { flex: 1 },
   errorBanner: {
-    backgroundColor: "#FEF2F2",
     borderWidth: 1,
-    borderColor: "#FECACA",
-    borderRadius: 10,
-    padding: 10,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.sm,
   },
   errorText: {},
-  deleteButton: { alignSelf: "center", marginTop: 10 },
-  deleteText: { fontWeight: "600" },
 });

@@ -11,15 +11,18 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 
-import { Button, Input, Card, ThemedText, Spinner } from "@/components/ui";
+import { AnimatedButton, Input, PremiumCard, ThemedText, Spinner } from "@/components/ui";
 import {
   getShopSettings,
   upsertShopSettings,
   writeAuditLog,
 } from "@/db";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 export default function ShopSetupScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const [settings, setSettings] = useState<{
     shopName: string;
@@ -106,33 +109,44 @@ export default function ShopSetupScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Card padding="lg" style={styles.card}>
-          <ThemedText variant="heading" color="text" style={styles.title}>
+      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl }]}>
+        <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl }]}>
+          <ThemedText variant="heading" color="text" style={[styles.title, { textAlign: "center" }]}>
             Shop Setup
           </ThemedText>
-          <ThemedText variant="bodySmall" color="textSecondary" style={styles.subtitle}>
+          <ThemedText
+            variant="bodySmall"
+            color="textSecondary"
+            style={[styles.subtitle, { textAlign: "center", marginBottom: Spacing.lg }]}
+          >
             Configure your shop details. These appear on receipts and throughout the app.
           </ThemedText>
 
-          <View style={styles.logoRow}>
-            <View style={styles.logoPreview}>
+          <View style={[styles.logoRow, { marginBottom: Spacing.lg }]}>
+            <View
+              style={[
+                styles.logoPreview,
+                { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated },
+              ]}
+            >
               {settings?.logoUri ? (
                 <ImagePreview uri={settings.logoUri} />
               ) : (
-                <View style={styles.emptyLogo} />
+                <View style={[styles.emptyLogo, { backgroundColor: theme.colors.surfaceHover }]} />
               )}
             </View>
-            <Button
+            <AnimatedButton
               variant="outline"
               size="sm"
               onPress={handlePickImage}
+              haptic={false}
               style={styles.pickImageBtn}
+              accessibilityLabel="Choose shop logo"
             >
               Choose Logo
-            </Button>
+            </AnimatedButton>
           </View>
 
           <Input
@@ -143,51 +157,54 @@ export default function ShopSetupScreen() {
           <Input
             label="Owner Name"
             value={settings?.ownerName ?? ""}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,ownerName: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, ownerName: v } : null))}
           />
           <Input
             label="Address"
             value={settings?.address ?? ""}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,address: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, address: v } : null))}
           />
           <Input
             label="Phone"
             value={settings?.phone ?? ""}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,phone: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, phone: v } : null))}
             keyboardType="phone-pad"
           />
           <Input
             label="WhatsApp Number"
             value={settings?.whatsappNumber ?? ""}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,whatsappNumber: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, whatsappNumber: v } : null))}
             keyboardType="phone-pad"
           />
           <Input
             label="Currency"
             value={settings?.currency ?? "PKR"}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,currency: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, currency: v } : null))}
           />
           <Input
             label="Warranty Policy"
             value={settings?.warrantyPolicy ?? ""}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,warrantyPolicy: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, warrantyPolicy: v } : null))}
           />
           <Input
             label="Receipt Footer (thank-you message)"
             value={settings?.receiptFooter ?? "Thank you for shopping with us!"}
-            onChangeText={(v: string) => setSettings((s) => (s ? { ...s,receiptFooter: v } : null))}
+            onChangeText={(v: string) => setSettings((s) => (s ? { ...s, receiptFooter: v } : null))}
           />
 
-          <Button
+          <AnimatedButton
             variant="primary"
             size="lg"
             disabled={saving || !settings?.shopName}
             onPress={handleSave}
             loading={saving}
+            haptic
+            style={styles.saveButton}
+            accessibilityLabel="Save shop settings"
           >
             Save & Continue
-          </Button>
-        </Card>
+          </AnimatedButton>
+        </PremiumCard>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -198,43 +215,22 @@ function ImagePreview({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 460,
-    alignSelf: "center",
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    textAlign: "center",
-    marginBottom: 6,
-  },
-  subtitle: {
-    textAlign: "center",
-    marginBottom: 20,
-  },
+  container: { flex: 1 },
+  scrollContent: { padding: Spacing.lg },
+  card: { width: "100%", maxWidth: 460, alignSelf: "center" },
+  title: { marginBottom: Spacing.xs },
+  subtitle: {},
   logoRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: Spacing.sm,
     justifyContent: "center",
-    marginBottom: 20,
   },
   logoPreview: {
     width: 80,
     height: 80,
-    borderRadius: 16,
+    borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -242,14 +238,12 @@ const styles = StyleSheet.create({
   emptyLogo: {
     width: 40,
     height: 40,
-    backgroundColor: "#CBD5E1",
-    borderRadius: 8,
+    borderRadius: BorderRadius.sm,
   },
   previewImage: {
     width: 80,
     height: 80,
   },
-  pickImageBtn: {
-    alignSelf: "center",
-  },
+  pickImageBtn: { alignSelf: "center" },
+  saveButton: { marginTop: Spacing.lg },
 });

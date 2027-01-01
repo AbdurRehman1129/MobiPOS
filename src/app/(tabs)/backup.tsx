@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
 import { createBackup, getLastBackupAt, restoreBackup } from "@/lib/backup";
 import { useRouter } from "expo-router";
+import { Spacing } from "@/theme/tokens";
 
 export default function BackupScreen() {
   const theme = useTheme();
@@ -98,7 +99,11 @@ export default function BackupScreen() {
           padding="md"
           style={[
             styles.card,
-            { marginHorizontal: 20, marginBottom: 12, borderColor: status.kind === "success" ? "#10B981" : "#EF4444" },
+            {
+              marginHorizontal: Spacing.xl,
+              marginBottom: Spacing.md,
+              borderColor: status.kind === "success" ? theme.colors.success : theme.colors.error,
+            },
           ]}
         >
           <ThemedText
@@ -167,17 +172,17 @@ export default function BackupScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 16 },
-  card: { marginHorizontal: 20, marginBottom: 12 },
+  header: { marginBottom: Spacing.md },
+  card: { marginHorizontal: Spacing.xl, marginBottom: Spacing.md },
   settingRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   settingBody: { flex: 1 },
-  settingTitle: { fontSize: 15, fontWeight: "700", marginBottom: 2 },
-  settingSubtitle: { fontSize: 12, color: "#64748B" },
+  settingTitle: {},
+  settingSubtitle: {},
   statusText: { textAlign: "center" },
   hint: { textAlign: "center" },
-  spacer: { height: 20 },
+  spacer: { height: Spacing.md },
 });

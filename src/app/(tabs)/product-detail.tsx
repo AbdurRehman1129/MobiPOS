@@ -38,6 +38,7 @@ import {
   type ProductWithCategory,
   type StockMovement,
 } from "@/db";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 type MovementWithProduct = StockMovement & { productName?: string | null };
 
@@ -142,7 +143,7 @@ export default function ProductDetail() {
   if (loading) {
     return (
       <ThemedView style={styles.container} flex={1} bg="background">
-        <ThemedView style={styles.center} px={20}>
+        <ThemedView style={styles.center} px={Spacing.xl}>
           <ThemedText variant="bodySmall" color="textSecondary">Loading…</ThemedText>
         </ThemedView>
       </ThemedView>
@@ -151,7 +152,7 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <ThemedView style={styles.container} flex={1} bg="background">
-        <ThemedView style={styles.center} px={20}>
+        <ThemedView style={styles.center} px={Spacing.xl}>
           {error && <ThemedText variant="caption" color="error">{error}</ThemedText>}
           <AnimatedButton
             variant="outline"
@@ -173,7 +174,7 @@ export default function ProductDetail() {
     <ThemedView style={styles.container} flex={1} bg="background">
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <ThemedView style={styles.header} px={20} py={20}>
+        <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
           <ThemedView style={styles.headerRow}>
             <ThemedText variant="heading" weight="bold" color="text" style={styles.title}>
               {product.name}
@@ -192,7 +193,7 @@ export default function ProductDetail() {
               </ThemedText>
             )}
           </ThemedView>
-          <ThemedView style={styles.tags} mt={8}>
+          <ThemedView style={styles.tags} mt={Spacing.sm}>
             {outOfStock && <Badge variant="error">Out of stock</Badge>}
             {lowStock && <Badge variant="warning">Low stock</Badge>}
             {!outOfStock && !lowStock && <Badge variant="success">In stock</Badge>}
@@ -200,7 +201,7 @@ export default function ProductDetail() {
         </ThemedView>
 
         {/* Product info card */}
-        <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: 20, marginBottom: 16 }]}>
+        <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
           <ThemedView style={styles.row2}>
             <ThemedView style={styles.stat}>
               <ThemedText variant="caption" color="textSecondary">Selling price</ThemedText>
@@ -228,7 +229,7 @@ export default function ProductDetail() {
             </ThemedView>
           </ThemedView>
           {product.sku || product.barcode ? (
-            <ThemedView style={styles.row2} mt={12}>
+            <ThemedView style={styles.row2} mt={Spacing.md}>
               {product.sku && (
                 <ThemedView style={styles.stat}>
                   <ThemedText variant="caption" color="textSecondary">SKU</ThemedText>
@@ -248,7 +249,10 @@ export default function ProductDetail() {
             </ThemedView>
           ) : null}
           {product.description && (
-            <ThemedView style={styles.note} mt={12}>
+            <ThemedView
+              style={[styles.note, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }]}
+              mt={Spacing.md}
+            >
               <ThemedText variant="caption" color="textSecondary" style={styles.noteLabel}>
                 Description
               </ThemedText>
@@ -258,7 +262,7 @@ export default function ProductDetail() {
             </ThemedView>
           )}
           {product.supplier || product.warranty || product.purchaseDate ? (
-            <ThemedView style={styles.row2} mt={12}>
+            <ThemedView style={styles.row2} mt={Spacing.md}>
               {product.supplier && (
                 <ThemedView style={styles.stat}>
                   <ThemedText variant="caption" color="textSecondary">Supplier</ThemedText>
@@ -289,14 +293,14 @@ export default function ProductDetail() {
 
         {/* Serialized devices */}
         {product.isSerialized && (
-          <ThemedView style={styles.section} mx={20} mb={16}>
+          <ThemedView style={styles.section} mx={Spacing.xl} mb={Spacing.lg}>
             <SectionHeader
               title="Device records"
               subtitle={`${devices.length} registered`}
             />
             {devices.length === 0 ? (
               <EmptyState
-                icon="📱"
+                icon="mobile"
                 title="No device records yet"
                 subtitle="Add IMEI/serial in the product editor."
                 style={styles.emptyState}
@@ -328,14 +332,14 @@ export default function ProductDetail() {
         )}
 
         {/* Stock movements */}
-        <ThemedView style={styles.section} mx={20} mb={100}>
+        <ThemedView style={styles.section} mx={Spacing.xl} mb={Spacing.xxxl}>
           <SectionHeader
             title="Stock movements"
             subtitle={`${movements.length} recorded`}
           />
           {movements.length === 0 ? (
             <EmptyState
-              icon="📭"
+              icon="info"
               title="No stock movements yet"
               subtitle="Movements will appear here as stock changes."
               style={styles.emptyState}
@@ -344,10 +348,10 @@ export default function ProductDetail() {
             <FlatList
               data={movements}
               renderItem={({ item }) => (
-                <View style={styles.movementRow}>
+                <View style={[styles.movementRow, { borderBottomColor: theme.colors.surfaceElevated }]}>
                   <ThemedView style={styles.movementContent}>
                     <ThemedView style={styles.movementInfo}>
-                      <ThemedText variant="body" weight="semibold" color="text" style={styles.movementType}>
+                      <ThemedText variant="bodySmall" weight="semibold" color="text" style={styles.movementType}>
                         {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                       </ThemedText>
                       <ThemedText variant="caption" color="textSecondary" style={styles.movementMeta}>
@@ -380,7 +384,7 @@ export default function ProductDetail() {
       </ScrollView>
 
       {/* Action buttons */}
-      <ThemedView style={styles.actionsBar} px={20} pb={24}>
+      <ThemedView style={styles.actionsBar} px={Spacing.xl} pb={Spacing.xxl}>
         <ThemedView style={styles.actionsRow}>
           <AnimatedButton
             variant="outline"
@@ -425,45 +429,6 @@ export default function ProductDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  scrollContent: { paddingBottom: 120 },
-  header: {},
-  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  title: { fontSize: 20, fontWeight: "800" },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
-  meta: {},
-  tags: { flexDirection: "row", gap: 6 },
-  card: { borderRadius: 14 },
-  row2: { flexDirection: "row", gap: 10 },
-  stat: { flex: 1 },
-  note: { borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#F8FAFC", borderRadius: 10, padding: 12 },
-  noteLabel: {},
-  noteText: { marginTop: 2 },
-  section: { marginBottom: 4 },
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 24,
-  },
-  deviceCard: { marginBottom: 8 },
-  deviceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  deviceInfo: { flex: 1 },
-  deviceMeta: { marginTop: 2 },
-  devicesList: { paddingHorizontal: 20 },
-  movementsList: { paddingHorizontal: 20 },
-  movementRow: { borderBottomWidth: 1, borderBottomColor: "#F1F5F9", paddingVertical: 10, paddingHorizontal: 20 },
-  movementContent: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  movementInfo: { flex: 1 },
-  movementType: { fontSize: 14 },
-  movementMeta: { marginTop: 2 },
-  movementStock: { minWidth: 70, textAlign: "right" },
-  movementDate: { marginLeft: 10 },
-  actionsBar: {},
-  actionsRow: { flexDirection: "row", gap: 8 },
-  deleteButton: { alignSelf: "center", marginTop: 10 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-});
-
 function promptStock(title: string, message: string, defaultValue: string): Promise<string | null> {
   return new Promise((resolve) => {
     Alert.prompt(title, message, [
@@ -474,3 +439,50 @@ function promptStock(title: string, message: string, defaultValue: string): Prom
     defaultValue);
   });
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollContent: { paddingBottom: 120 },
+  header: {},
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  title: {},
+  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, marginTop: Spacing.xs },
+  meta: {},
+  tags: { flexDirection: "row", gap: Spacing.sm },
+  card: { borderRadius: BorderRadius.lg },
+  row2: { flexDirection: "row", gap: Spacing.sm },
+  stat: { flex: 1 },
+  note: {
+    borderWidth: 1,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+  },
+  noteLabel: {},
+  noteText: { marginTop: Spacing.xs },
+  section: { marginBottom: Spacing.xs },
+  emptyState: {
+    alignItems: "center",
+    paddingVertical: Spacing.xxl,
+  },
+  deviceCard: { marginBottom: Spacing.sm },
+  deviceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  deviceInfo: { flex: 1 },
+  deviceMeta: { marginTop: Spacing.xs },
+  devicesList: { paddingHorizontal: Spacing.xl },
+  movementsList: { paddingHorizontal: Spacing.xl },
+  movementRow: {
+    borderBottomWidth: 1,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+  },
+  movementContent: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  movementInfo: { flex: 1 },
+  movementType: {},
+  movementMeta: { marginTop: Spacing.xs },
+  movementStock: { minWidth: 70, textAlign: "right" },
+  movementDate: { marginLeft: Spacing.sm },
+  actionsBar: {},
+  actionsRow: { flexDirection: "row", gap: Spacing.sm },
+  deleteButton: { alignSelf: "center", marginTop: Spacing.sm },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: Spacing.xxl },
+});

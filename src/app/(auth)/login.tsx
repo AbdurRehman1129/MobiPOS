@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import {
   AnimatedButton,
@@ -18,6 +18,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { hapticsLight } from "@/lib/haptics";
 import { useToastStore } from "@/lib/toast";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 export default function LoginScreen() {
   const theme = useTheme();
@@ -51,13 +52,18 @@ export default function LoginScreen() {
     }
   }, [username, pin, login, showToast]);
 
+  const togglePinVisibility = () => {
+    setPinVisible((prev) => !prev);
+    hapticsLight();
+  };
+
   if (isAuthenticated) return null;
 
   return (
     <ThemedView bg="background" flex={1} style={styles.container}>
       {/* Decorative brand circles for visual depth */}
-      <View style={styles.circle1} />
-      <View style={styles.circle2} />
+      <View style={[styles.circle1, { backgroundColor: `${theme.colors.brand}22` }]} />
+      <View style={[styles.circle2, { backgroundColor: `${theme.colors.success}11` }]} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -72,8 +78,7 @@ export default function LoginScreen() {
           {/* Brand lockup */}
           <View style={styles.brandStack}>
             <ThemedView
-              style={styles.logoBadge}
-              bg="brandSurface"
+              style={[styles.logoBadge, { backgroundColor: theme.colors.brandSurface }]}
             >
               <ThemedText
                 variant="heading"
@@ -115,13 +120,12 @@ export default function LoginScreen() {
 
             {error && (
               <ThemedView
-                style={[styles.errorBanner, { backgroundColor: theme.colors.errorLight }]}
+                style={[
+                  styles.errorBanner,
+                  { backgroundColor: theme.colors.errorLight },
+                ]}
               >
-                <ThemedText
-                  variant="caption"
-                  color="error"
-                  style={styles.errorText}
-                >
+                <ThemedText variant="caption" color="error" style={styles.errorText}>
                   {error}
                 </ThemedText>
               </ThemedView>
@@ -136,7 +140,6 @@ export default function LoginScreen() {
                 autoComplete="username"
                 autoCorrect={false}
                 autoFocus
-                icon={<ThemedText variant="body" style={styles.inputIcon}>👤</ThemedText>}
               />
               <Input
                 label="PIN"
@@ -147,12 +150,19 @@ export default function LoginScreen() {
                 maxLength={6}
                 autoCorrect={false}
                 icon={
-                  <ThemedText
-                    variant="body"
-                    style={styles.inputIcon}
+                  <Pressable
+                    onPress={togglePinVisibility}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={pinVisible ? "Hide PIN" : "Show PIN"}
                   >
-                    {pinVisible ? "👁️" : "🔒"}
-                  </ThemedText>
+                    <ThemedText
+                      variant="captionSmall"
+                      color="textMuted"
+                    >
+                      {pinVisible ? "show" : "hide"}
+                    </ThemedText>
+                  </Pressable>
                 }
               />
             </View>
@@ -189,21 +199,19 @@ const styles = StyleSheet.create({
   },
   circle1: {
     position: "absolute",
-    top: -60,
-    right: -60,
+    top: -Spacing.xxl,
+    right: -Spacing.xxl,
     width: 200,
     height: 200,
     borderRadius: 100,
-    backgroundColor: "#0F766E22",
   },
   circle2: {
     position: "absolute",
-    bottom: -40,
-    left: -40,
+    bottom: -Spacing.lg,
+    left: -Spacing.lg,
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: "#10B98111",
   },
   keyboardAvoiding: {
     flex: 1,
@@ -211,33 +219,33 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingTop: 60,
-    paddingBottom: 40,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.xxl,
+    paddingBottom: Spacing.lg,
   },
   brandStack: {
     alignItems: "center",
-    marginBottom: 32,
+    marginBottom: Spacing.xxl,
   },
   logoBadge: {
     alignItems: "center",
     justifyContent: "center",
-    padding: 16,
-    borderRadius: 22,
-    marginBottom: 12,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.sm,
   },
   logoText: {
     textAlign: "center",
   },
   tagline: {
     textAlign: "center",
-    marginBottom: 6,
+    marginBottom: Spacing.xs,
   },
   dividerHint: {
     textAlign: "center",
     textTransform: "uppercase",
     letterSpacing: 1.2,
-    marginBottom: 40,
+    marginBottom: Spacing.xxxl,
   },
   card: {
     width: "100%",
@@ -246,26 +254,23 @@ const styles = StyleSheet.create({
   },
   heading: {
     textAlign: "center",
-    marginBottom: 6,
+    marginBottom: Spacing.xs,
   },
   subheading: {
     textAlign: "center",
-    marginBottom: 24,
+    marginBottom: Spacing.xxl,
   },
   inputStack: {
-    gap: 12,
-    marginBottom: 24,
-  },
-  inputIcon: {
-    fontSize: 18,
+    gap: Spacing.md,
+    marginBottom: Spacing.xxl,
   },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    padding: 10,
-    borderRadius: 10,
-    marginBottom: 16,
+    gap: Spacing.sm,
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.lg,
   },
   errorText: {
     textAlign: "left",
@@ -276,6 +281,6 @@ const styles = StyleSheet.create({
   },
   hint: {
     textAlign: "center",
-    marginTop: 8,
+    marginTop: Spacing.xs,
   },
 });

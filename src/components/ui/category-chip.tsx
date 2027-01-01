@@ -1,12 +1,13 @@
 /**
  * CategoryChip — selectable category filter chip with active state.
+ * 44x44px touch target; active state uses brand tint (color + text, never color alone).
  */
 
 import { Pressable, StyleSheet, type ViewProps } from "react-native";
 
 import { ThemedText } from "@/components/ui/themed-text";
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius } from "@/theme/tokens";
+import { BorderRadius, Spacing } from "@/theme/tokens";
 
 export interface CategoryChipProps extends ViewProps {
   label: string;
@@ -38,6 +39,10 @@ export function CategoryChip({ label, active, onPress, disabled, style, ...other
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active, disabled }}
       style={[
         chipStyles.container,
         {
@@ -49,11 +54,7 @@ export function CategoryChip({ label, active, onPress, disabled, style, ...other
       ]}
       {...otherProps}
     >
-      <ThemedText
-        variant="captionSmall"
-        weight="medium"
-        style={[chipStyles.label, { color: labelColor }]}
-      >
+      <ThemedText variant="caption" weight="medium" style={[chipStyles.label, { color: labelColor }]}>
         {label}
       </ThemedText>
     </Pressable>
@@ -64,13 +65,13 @@ const chipStyles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     borderWidth: 1.5,
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: "center",
     alignSelf: "flex-start",
   },
-  label: { fontSize: 12 },
+  label: {},
 });

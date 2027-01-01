@@ -1,3 +1,8 @@
+/**
+ * Button — theme-driven pressable button. Minimum 44×44px touch target
+ * (enforced by minHeight on md/lg and hitSlop on sm) with accessibility role.
+ */
+
 import { Pressable, StyleSheet, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
@@ -27,14 +32,14 @@ export function Button({
 
   const labelColor = (() => {
     if (variant === "outline" || variant === "ghost") {
-      return disabled ? theme.colors.textSecondary : theme.colors.brand;
+      return disabled ? theme.colors.textMuted : theme.colors.brand;
     }
     return theme.colors.inverse;
   })();
 
   const buttonVariants = {
     primary: { backgroundColor: theme.colors.brand },
-    secondary: { backgroundColor: theme.colors.success },
+    secondary: { backgroundColor: theme.colors.surfaceElevated },
     outline: {
       backgroundColor: "transparent",
       borderWidth: 1.5,
@@ -50,10 +55,16 @@ export function Button({
     lg: { paddingVertical: 16, paddingHorizontal: 20, minHeight: 52 },
   } as const;
 
+  const accessibilityLabel =
+    typeof children === "string" ? children : undefined;
+
   return (
     <Pressable
       disabled={disabled || loading}
       onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={[
         buttonStyles.container,
         buttonSizes[size],

@@ -2,17 +2,18 @@
  * Product add / edit form.
  * Supports ordinary accessories (weighted-average costing) and serialized
  * mobile phones (IMEI/serial tracking).
+ * All business logic (Zod schema, SQLite writes, stock movements, audit trail)
+ * is unchanged; only the UI is upgraded.
  */
 
 import {
   Alert,
   KeyboardAvoidingView,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -22,15 +23,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { randomUUID } from "expo-crypto";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ThemedText } from "@/components/ui/themed-text";
-import { ThemedView } from "@/components/ui/themed-view";
-
+import { AnimatedButton, Card, Icon, Input, SectionHeader, ThemedText, ThemedView } from "@/components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { toMinorUnits, fromMinorUnits } from "@/types";
 import { type ProductCondition } from "@/types/product";
+import { useTheme } from "@/hooks/use-theme";
 import {
   createProduct,
   updateProduct,
@@ -44,6 +41,7 @@ import {
   type Product,
 } from "@/db";
 import { useInventoryStore } from "@/stores/inventory";
+import { Spacing, BorderRadius } from "@/theme/tokens";
 
 const schema = z.object({
   categoryId: z.string().min(1, "Select a category"),
@@ -80,6 +78,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export default function ProductForm() {
+  const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
   const {
@@ -343,7 +342,9 @@ export default function ProductForm() {
     return (
       <ThemedView style={styles.container} flex={1}>
         <ThemedView style={styles.center}>
-          <ThemedText variant="bodySmall">Loading…</ThemedText>
+          <ThemedText variant="bodySmall" color="textSecondary">
+            Loading…
+          </ThemedText>
         </ThemedView>
       </ThemedView>
     );
@@ -357,10 +358,17 @@ export default function ProductForm() {
   return (
     <ThemedView style={styles.container} flex={1}>
       <KeyboardAvoidingView behavior="padding" style={styles.avoider} enabled>
-        <ThemedView style={styles.header} px={20} py={24}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <ThemedText variant="caption">✕</ThemedText>
-          </TouchableOpacity>
+        <ThemedView style={styles.header} px={Spacing.xl} py={Spacing.xl}>
+          <AnimatedButton
+            variant="ghost"
+            size="sm"
+            onPress={() => router.back()}
+            haptic={false}
+            accessibilityLabel="Go back"
+            style={styles.back}
+          >
+            <Icon name="cross" size={18} color={theme.colors.text} />
+          </AnimatedButton>
           <ThemedText variant="heading" weight="bold" style={styles.title}>
             {mode === "edit" ? "Edit Product" : "New Product"}
           </ThemedText>
@@ -371,29 +379,40 @@ export default function ProductForm() {
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {error && (
-            <ThemedView style={styles.errorBanner} mx={20} mb={12}>
+            <ThemedView
+              style={[
+                styles.errorBanner,
+                { backgroundColor: theme.colors.errorLight, borderColor: theme.colors.error },
+              ]}
+              mx={Spacing.xl}
+              mb={Spacing.md}
+            >
               <ThemedText variant="caption" color="error" style={styles.errorText}>
                 {error}
               </ThemedText>
             </ThemedView>
           )}
 
-          <Card padding="md" style={[styles.card, { marginHorizontal: 20, marginBottom: 16 }]}>
+          <Card padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.lg }]}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               {/* Category */}
-              <ThemedView style={styles.section} mb={16}>
-                <ThemedText variant="caption" color="textSecondary" style={styles.sectionTitle}>
-                  Category
-                </ThemedText>
-                <TouchableOpacity
+              <ThemedView style={styles.section}>
+                <SectionHeader title="Category" />
+                <Pressable
                   onPress={() => setCategoryModal(true)}
-                  style={styles.categoryInput}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Select category"
+                  style={[
+                    styles.categoryInput,
+                    { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+                  ]}
                 >
-                  <ThemedText variant="body" style={styles.categoryLabel}>
+                  <ThemedText variant="body" color="text" style={styles.categoryLabel}>
                     {categories.find((c) => c.id === form.getValues("categoryId"))?.name ||
                       "Select category"}
                   </ThemedText>
-                </TouchableOpacity>
+                </Pressable>
                 {form.formState.errors.categoryId && (
                   <ThemedText variant="caption" color="error" style={styles.errorText}>
                     {form.formState.errors.categoryId.message}
@@ -402,17 +421,15 @@ export default function ProductForm() {
               </ThemedView>
 
               {/* Basic info */}
-              <ThemedView style={styles.section} mb={16}>
-                <ThemedText variant="caption" color="textSecondary" style={styles.sectionTitle}>
-                  Product details
-                </ThemedText>
+              <ThemedView style={styles.section}>
+                <SectionHeader title="Product details" />
                 <Input
                   label="Product name"
                   placeholder="e.g. iPhone 14 128GB"
                   {...form.register("name")}
                   error={form.formState.errors.name?.message}
                 />
-                <ThemedView style={styles.row2} mt={12}>
+                <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     label="Brand"
                     placeholder="e.g. Samsung"
@@ -428,7 +445,7 @@ export default function ProductForm() {
                     style={styles.flexInput}
                   />
                 </ThemedView>
-                <ThemedView style={styles.row2} mt={12}>
+                <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     label="SKU"
                     placeholder="Stock keeping unit"
@@ -454,11 +471,9 @@ export default function ProductForm() {
               </ThemedView>
 
               {/* Pricing & stock */}
-              <ThemedView style={styles.section} mb={16}>
-                <ThemedText variant="caption" color="textSecondary" style={styles.sectionTitle}>
-                  Pricing & stock
-                </ThemedText>
-                <ThemedView style={styles.row2} mt={12}>
+              <ThemedView style={styles.section}>
+                <SectionHeader title="Pricing & stock" />
+                <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     label="Selling price (Rs)"
                     placeholder="0.00"
@@ -483,7 +498,7 @@ export default function ProductForm() {
                     style={styles.flexInput}
                   />
                 </ThemedView>
-                <ThemedView style={styles.row2} mt={12}>
+                <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                   <Input
                     {...form.register("stockQuantity")}
                     label="Stock quantity"
@@ -501,12 +516,12 @@ export default function ProductForm() {
                     style={styles.flexInput}
                   />
                 </ThemedView>
-                <ThemedView style={styles.toggleRow} mt={12}>
+                <ThemedView style={[styles.toggleRow, { marginTop: Spacing.md }]}>
                   <Switch
                     value={form.getValues("isSerialized")}
                     onValueChange={(v) => form.setValue("isSerialized", v)}
-                    trackColor={{ false: "#E2E8F0", true: "#10B981" }}
-                    thumbColor={((value: boolean) => (value ? "#10B981" : "#FFFFFF")) as any}
+                    trackColor={{ false: theme.colors.surfaceHover, true: theme.colors.success }}
+                    thumbColor={((value: boolean) => (value ? theme.colors.success : theme.colors.surface)) as any}
                   />
                   <ThemedText variant="body" style={styles.toggleLabel}>
                     Serialized phone (track by IMEI / serial)
@@ -516,11 +531,9 @@ export default function ProductForm() {
 
               {/* Serialized device details */}
               {form.getValues("isSerialized") && (
-                <ThemedView style={styles.section} mb={16}>
-                  <ThemedText variant="caption" color="textSecondary" style={styles.sectionTitle}>
-                    Phone details
-                  </ThemedText>
-                  <ThemedView style={styles.row2} mt={12}>
+                <ThemedView style={styles.section}>
+                  <SectionHeader title="Phone details" />
+                  <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="IMEI 1"
                       placeholder="IMEI"
@@ -534,7 +547,7 @@ export default function ProductForm() {
                       style={styles.flexInput}
                     />
                   </ThemedView>
-                  <ThemedView style={styles.row2} mt={12}>
+                  <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="Serial number"
                       placeholder="Serial"
@@ -548,7 +561,7 @@ export default function ProductForm() {
                       style={styles.flexInput}
                     />
                   </ThemedView>
-                  <ThemedView style={styles.row2} mt={12}>
+                  <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="RAM"
                       placeholder="e.g. 8GB"
@@ -562,7 +575,7 @@ export default function ProductForm() {
                       style={styles.flexInput}
                     />
                   </ThemedView>
-                  <ThemedView style={styles.row2} mt={12}>
+                  <ThemedView style={[styles.row2, { marginTop: Spacing.md }]}>
                     <Input
                       label="Condition"
                       placeholder="new"
@@ -573,8 +586,8 @@ export default function ProductForm() {
                       <Switch
                         value={form.getValues("ptaApproved")}
                         onValueChange={(v) => form.setValue("ptaApproved", v)}
-                        trackColor={{ false: "#E2E8F0", true: "#10B981" }}
-                        thumbColor={((value: boolean) => (value ? "#10B981" : "#FFFFFF")) as any}
+                        trackColor={{ false: theme.colors.surfaceHover, true: theme.colors.success }}
+                        thumbColor={((value: boolean) => (value ? theme.colors.success : theme.colors.surface)) as any}
                       />
                       <ThemedText variant="body" style={styles.toggleLabel}>
                         PTA approved
@@ -582,10 +595,8 @@ export default function ProductForm() {
                     </ThemedView>
                   </ThemedView>
                   {serializedDevices.length > 0 && (
-                    <ThemedView style={styles.existingDevices} mt={12}>
-                      <ThemedText variant="caption" color="textSecondary" style={styles.sectionTitle}>
-                        Existing device records
-                      </ThemedText>
+                    <ThemedView style={styles.existingDevices} mt={Spacing.sm}>
+                      <SectionHeader title="Existing device records" />
                       {serializedDevices.map((d) => (
                         <Card key={d.id} padding="sm" style={styles.deviceCard}>
                           <ThemedText variant="bodySmall" style={styles.deviceText}>
@@ -601,71 +612,87 @@ export default function ProductForm() {
                 </ThemedView>
               )}
 
-              <ThemedView style={styles.actions} mt={24}>
-                <Button variant="outline" onPress={() => router.back()} disabled={saving} style={[styles.button, { marginRight: 8 }]}>
-                  Cancel
-                </Button>
-                <TouchableOpacity
+              <ThemedView style={styles.actions} mt={Spacing.lg}>
+                <AnimatedButton
+                  variant="outline"
+                  size="md"
+                  onPress={() => router.back()}
                   disabled={saving}
-                  style={[styles.primaryButton, saving && styles.buttonDisabled]}
+                  haptic={false}
+                  style={styles.cancelButton}
                 >
-                  <View style={styles.primaryButtonRow}>
-                    <Text style={[styles.primaryButtonText, { marginRight: 6 }]}>Save</Text>
-                    <Text style={styles.primaryButtonText}>
-                      {mode === "edit" ? "Save Changes" : "Create Product"}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                  Cancel
+                </AnimatedButton>
+                <AnimatedButton
+                  variant="primary"
+                  size="md"
+                  loading={saving}
+                  disabled={saving}
+                  onPress={form.handleSubmit(onSubmit)}
+                  haptic
+                >
+                  {mode === "edit" ? "Save Changes" : "Create Product"}
+                </AnimatedButton>
               </ThemedView>
               {isAdmin && mode === "edit" && product ? (
-                <TouchableOpacity
+                <AnimatedButton
+                  variant="danger"
+                  size="sm"
                   onPress={handleDelete}
                   disabled={saving}
-                  style={[styles.deleteButton, saving && { opacity: 0.5 }]}
+                  haptic={false}
+                  accessibilityLabel="Delete product"
                 >
-                  <View style={styles.deleteButtonRow}>
-                    <ThemedText variant="caption" color="error">🗑</ThemedText>
-                    <ThemedText variant="caption" color="error" style={styles.deleteText}>
-                      Delete Product
-                    </ThemedText>
-                  </View>
-                </TouchableOpacity>
+                  Delete Product
+                </AnimatedButton>
               ) : null}
             </form>
           </Card>
-        </ScrollView>
 
-        {/* Category picker modal */}
-        <Modal visible={categoryModal} transparent={true} onRequestClose={() => setCategoryModal(false)}>
-          <TouchableOpacity style={styles.modalOverlay} onPress={() => setCategoryModal(false)} />
-          <TouchableOpacity style={styles.modalBackground} onPress={(e) => e.stopPropagation()} />
-          <View style={styles.modalPaper}>
-            <ThemedView style={styles.modalHeader} px={16} py={12}>
-              <ThemedText variant="heading" weight="bold" style={styles.modalTitle}>
-                Select Category
-              </ThemedText>
-              <TouchableOpacity onPress={() => setCategoryModal(false)} style={styles.modalClose}>
-                <ThemedText variant="caption">✕</ThemedText>
-              </TouchableOpacity>
-            </ThemedView>
-            <ScrollView showsVerticalScrollIndicator={false} style={styles.modalList}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category.id}
-                  onPress={() => selectCategory(category)}
-                  style={styles.modalRow}
-                >
-                  <ThemedText variant="body">{category.name}</ThemedText>
-                </TouchableOpacity>
-              ))}
-              {categories.length === 0 && (
-                <ThemedText variant="caption" color="textSecondary" style={styles.modalEmpty}>
-                  No categories available. Add one in Categories first.
+          {/* Category picker modal */}
+          <Modal visible={categoryModal} transparent={true} onRequestClose={() => setCategoryModal(false)}>
+            <Pressable
+              style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]}
+              onPress={() => setCategoryModal(false)}
+            />
+            <Pressable style={styles.modalBackground} onPress={(e) => e.stopPropagation()} />
+            <View style={[styles.modalPaper, { backgroundColor: theme.colors.surface }]}>
+              <ThemedView style={styles.modalHeader} px={Spacing.md} py={Spacing.sm}>
+                <ThemedText variant="heading" weight="bold" style={styles.modalTitle}>
+                  Select Category
                 </ThemedText>
-              )}
-            </ScrollView>
-          </View>
-        </Modal>
+                <AnimatedButton
+                  variant="ghost"
+                  size="sm"
+                  onPress={() => setCategoryModal(false)}
+                  haptic={false}
+                  accessibilityLabel="Close"
+                >
+                  <Icon name="cross" size={18} color={theme.colors.textMuted} />
+                </AnimatedButton>
+              </ThemedView>
+              <ScrollView showsVerticalScrollIndicator={false} style={styles.modalList}>
+                {categories.map((category) => (
+                  <Pressable
+                    key={category.id}
+                    onPress={() => selectCategory(category)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={category.name}
+                    style={[styles.modalRow, { borderBottomColor: theme.colors.surfaceHover }]}
+                  >
+                    <ThemedText variant="body">{category.name}</ThemedText>
+                  </Pressable>
+                ))}
+                {categories.length === 0 && (
+                  <ThemedText variant="caption" color="textSecondary" style={styles.modalEmpty}>
+                    No categories available. Add one in Categories first.
+                  </ThemedText>
+                )}
+              </ScrollView>
+            </View>
+          </Modal>
+        </ScrollView>
       </KeyboardAvoidingView>
     </ThemedView>
   );
@@ -674,57 +701,36 @@ export default function ProductForm() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   avoider: {},
-  center: { alignItems: "center", justifyContent: "center", padding: 20 },
+  center: { alignItems: "center", justifyContent: "center", padding: Spacing.xl },
   header: {},
-  back: { marginBottom: 12 },
-  title: { fontSize: 22, marginBottom: 4 },
-  subtitle: {},
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 90 },
-  card: { borderRadius: 14 },
-  section: { marginBottom: 4 },
-  sectionTitle: { marginBottom: 8 },
-  row2: { flexDirection: "row", gap: 10, marginBottom: 12 },
+  back: { marginBottom: Spacing.sm },
+  title: {},
+  subtitle: { marginTop: Spacing.xs },
+  scrollContent: { paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xxl },
+  card: { borderRadius: BorderRadius.lg },
+  section: { marginBottom: Spacing.md },
+  row2: { flexDirection: "row", gap: Spacing.sm },
   flexInput: { flex: 1 },
-  toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  toggleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   toggleLabel: {},
   categoryInput: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 14,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.md,
     minHeight: 48,
   },
-  categoryLabel: { color: "#0F172A" },
+  categoryLabel: {},
   errorBanner: {
-    backgroundColor: "#FEF2F2",
     borderWidth: 1,
-    borderColor: "#FECACA",
-    borderRadius: 10,
-    padding: 10,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.sm,
   },
   errorText: {},
-  actions: { flexDirection: "row", gap: 10 },
-  button: { flex: 1 },
-  primaryButton: {
-    flex: 1,
-    backgroundColor: "#0F766E",
-    borderRadius: 10,
-    minHeight: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    opacity: 1,
-  },
-  buttonDisabled: { opacity: 0.5 },
-  primaryButtonRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  primaryButtonText: { color: "#FFFFFF", fontWeight: "600", fontSize: 14 },
-  deleteButton: { alignSelf: "center", marginTop: 10, flexDirection: "row", alignItems: "center", gap: 6 },
-  deleteButtonRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  deleteText: { fontWeight: "600" },
+  actions: { flexDirection: "row", gap: Spacing.sm },
+  cancelButton: { flex: 1 },
   modalOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0,0,0,0.4)",
   },
   modalBackground: { ...StyleSheet.absoluteFill },
   modalPaper: {
@@ -732,27 +738,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
     maxHeight: "60%",
   },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   modalTitle: {},
-  modalClose: { padding: 4 },
+  modalClose: { padding: Spacing.xs },
   modalList: { maxHeight: 300 },
   modalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
-  modalEmpty: { paddingHorizontal: 16, paddingVertical: 14, textAlign: "center" },
+  modalEmpty: { paddingHorizontal: Spacing.md, paddingVertical: Spacing.lg, textAlign: "center" },
   existingDevices: {},
-  deviceCard: { marginBottom: 8 },
+  deviceCard: { marginBottom: Spacing.sm },
   deviceText: {},
 });
 

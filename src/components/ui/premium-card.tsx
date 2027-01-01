@@ -6,7 +6,7 @@
 import { StyleSheet, View, type ViewProps } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
-import { BorderRadius, Elevation } from "@/theme/tokens";
+import { BorderRadius, Elevation, Spacing } from "@/theme/tokens";
 
 export type PremiumCardProps = ViewProps & {
   elevated?: boolean;
@@ -16,10 +16,10 @@ export type PremiumCardProps = ViewProps & {
 
 const PADDING: Record<string, number> = {
   none: 0,
-  sm: 12,
-  md: 16,
-  lg: 24,
-  xl: 32,
+  sm: Spacing.md,
+  md: Spacing.lg,
+  lg: Spacing.xxl,
+  xl: Spacing.xxxl,
 };
 
 export function PremiumCard({

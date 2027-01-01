@@ -12,15 +12,14 @@ import {
   ThemedView,
 } from "@/components/ui";
 import { Input } from "@/components/ui/input";
-import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { createSupplier } from "@/db";
 import { hapticsLight } from "@/lib/haptics";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { Spacing } from "@/theme/tokens";
 
 export default function SupplierFormScreen() {
-  const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
   const [name, setName] = useState("");
@@ -52,10 +51,10 @@ export default function SupplierFormScreen() {
       <SectionHeader
         title="Add Supplier"
         subtitle="Inventory supplier details"
-        style={styles.header}
+        style={[styles.header, { marginBottom: Spacing.md }]}
       />
 
-      <PremiumCard bordered padding="md" style={styles.card}>
+      <PremiumCard bordered padding="md" style={[styles.card, { marginHorizontal: Spacing.xl, marginBottom: Spacing.md }]}>
         <Input
           label="Supplier Name"
           value={name}
@@ -86,7 +85,7 @@ export default function SupplierFormScreen() {
         />
       </PremiumCard>
 
-      <View style={styles.buttonRow}>
+      <View style={[styles.buttonRow, { marginHorizontal: Spacing.xl, marginBottom: Spacing.xxl }]}>
         <AnimatedButton
           variant="outline"
           size="lg"
@@ -117,14 +116,12 @@ export default function SupplierFormScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { marginBottom: 16 },
-  card: { marginHorizontal: 20, marginBottom: 16 },
-  inputContainer: { marginBottom: 14 },
+  header: {},
+  card: {},
+  inputContainer: { marginBottom: Spacing.md },
   buttonRow: {
     flexDirection: "row",
-    gap: 10,
-    marginHorizontal: 20,
-    marginBottom: 30,
+    gap: Spacing.sm,
   },
   cancelButton: { flex: 1 },
   saveButton: { flex: 1 },

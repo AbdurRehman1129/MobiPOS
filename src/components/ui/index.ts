@@ -1,5 +1,7 @@
 export { AnimatedButton } from "./animated-button";
 export type { AnimatedButtonProps } from "./animated-button";
+export { Icon } from "./icon";
+export type { IconProps } from "./icon";
 export { Button } from "./button";
 export type { ButtonProps } from "./button";
 export { Input } from "./input";

@@ -1,17 +1,20 @@
 /**
- * EmptyState — consistent empty screen with illustration (emoji), title,
- * subtitle, and optional primary action.
+ * EmptyState — consistent empty screen with an optional symbol illustration,
+ * title, subtitle, and optional primary action. No emoji — pass a symbol from
+ * the Icons token set (e.g. Icons.warning, Icons.info) when an illustration is
+ * wanted.
  */
 
 import { StyleSheet, type ViewProps } from "react-native";
 
 import { AnimatedButton } from "@/components/ui/animated-button";
+import { Icon } from "@/components/ui/icon";
 import { ThemedText } from "@/components/ui/themed-text";
 import { ThemedView } from "@/components/ui/themed-view";
-import { Spacing } from "@/theme/tokens";
+import { Spacing, type IconName } from "@/theme/tokens";
 
 export interface EmptyStateProps extends ViewProps {
-  icon?: string;
+  icon?: IconName;
   title: string;
   subtitle?: string;
   actionLabel?: string;
@@ -20,7 +23,7 @@ export interface EmptyStateProps extends ViewProps {
 }
 
 export function EmptyState({
-  icon = "📦",
+  icon,
   title,
   subtitle,
   actionLabel,
@@ -31,12 +34,12 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <ThemedView style={[emptyStyles.container, style]} {...otherProps}>
-      <ThemedView style={emptyStyles.iconWrapper}>
-        <ThemedText variant="body" style={{ fontSize: iconSize, lineHeight: iconSize + 10 }}>
-          {icon}
-        </ThemedText>
-      </ThemedView>
-      <ThemedText variant="body" weight="semibold" style={emptyStyles.title}>
+      {icon && (
+        <ThemedView style={emptyStyles.iconWrapper}>
+          <Icon name={icon} size={iconSize} color="textMuted" />
+        </ThemedView>
+      )}
+      <ThemedText variant="heading" weight="semibold" style={emptyStyles.title}>
         {title}
       </ThemedText>
       {subtitle && (
@@ -63,23 +66,19 @@ const emptyStyles = StyleSheet.create({
   container: {
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-    gap: 6,
+    paddingHorizontal: Spacing.xxl,
+    paddingVertical: Spacing.xxl,
+    gap: Spacing.sm,
   },
   iconWrapper: {
-    marginBottom: 4,
+    marginBottom: Spacing.sm,
   },
   title: {
-    fontSize: 18,
-    fontWeight: "700",
     textAlign: "center",
-    marginBottom: 6,
+    marginBottom: Spacing.sm,
   },
   subtitle: {
-    fontSize: 14,
     textAlign: "center",
-    lineHeight: 20,
   },
   action: {
     alignSelf: "center",

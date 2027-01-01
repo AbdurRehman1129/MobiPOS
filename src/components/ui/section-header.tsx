@@ -6,7 +6,7 @@ import { StyleSheet, View, type ViewProps } from "react-native";
 
 import { ThemedText } from "@/components/ui/themed-text";
 import { useTheme } from "@/hooks/use-theme";
-import { Typography } from "@/theme/tokens";
+import { Spacing, Typography } from "@/theme/tokens";
 
 export interface SectionHeaderProps extends ViewProps {
   title: string;
@@ -69,7 +69,7 @@ const headerStyles = StyleSheet.create({
     alignItems: "flex-start",
   },
   content: { flex: 1 },
-  title: { ...Typography.h4, marginBottom: 2 },
+  title: { ...Typography.h2, marginBottom: Spacing.xs },
   subtitle: {},
   actions: {
     flexDirection: "row",
