@@ -60,7 +60,8 @@ export default function MoreScreen() {
 
   const handleBackup = useCallback(() => {
     hapticsLight();
-  }, []);
+    router.push("/backup");
+  }, [router]);
 
   const handleAbout = useCallback(() => {
     hapticsLight();
